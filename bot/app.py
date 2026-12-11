@@ -1,0 +1,156 @@
+"""Application factory: wires database, services, keyboards and handlers."""
+
+from __future__ import annotations
+
+import logging
+from datetime import timezone
+
+from telegram import BotCommand, BotCommandScopeChat, BotCommandScopeDefault, Update
+from telegram.constants import ParseMode
+from telegram.error import TelegramError
+from telegram.ext import (
+    Application,
+    CallbackQueryHandler,
+    CommandHandler,
+    Defaults,
+    MessageHandler,
+    TypeHandler,
+    filters,
+)
+
+from bot import __version__
+from bot.config import Settings
+from bot.database import (
+    BroadcastRepository,
+    Database,
+    EventRepository,
+    FeatureRepository,
+    UserRepository,
+)
+from bot.handlers.admin import admin_callback, admin_command
+from bot.handlers.errors import error_handler
+from bot.handlers.media import document_handler, media_callback, photo_handler
+from bot.handlers.menu import menu_callback
+from bot.handlers.settings import settings_callback, settings_command
+from bot.handlers.start import help_command, myid_command, start_command
+from bot.handlers.text import text_message, unknown_command
+from bot.handlers.track import track_user
+from bot.services.backup import BackupService
+from bot.services.broadcast import BroadcastService
+from bot.services.stats import StatsService
+from bot.utils.formatting import utcnow
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_COMMANDS = [
+    BotCommand("start", "🏠 Main menu"),
+    BotCommand("help", "📚 Help"),
+    BotCommand("settings", "⚙️ Settings"),
+    BotCommand("myid", "🆔 Show my Telegram ID"),
+]
+
+ADMIN_COMMAND = BotCommand("admin", "🛠 Admin panel")
+
+
+async def post_init(application: Application) -> None:
+    """Run after the bot is initialised and before polling starts."""
+    config: Settings = application.bot_data["config"]
+    db: Database = application.bot_data["db"]
+    events: EventRepository = application.bot_data["events"]
+    features: FeatureRepository = application.bot_data["features"]
+
+    await db.initialize()
+    await features.seed()
+    await events.log("INFO", "app", f"Bot started (v{__version__})")
+
+    try:
+        await application.bot.set_my_commands(
+            DEFAULT_COMMANDS, scope=BotCommandScopeDefault()
+        )
+    except TelegramError as exc:
+        logger.warning("Could not set default bot commands: %s", exc)
+
+    for admin_id in config.admin_ids:
+        try:
+            await application.bot.set_my_commands(
+                [*DEFAULT_COMMANDS, ADMIN_COMMAND],
+                scope=BotCommandScopeChat(chat_id=admin_id),
+            )
+        except TelegramError as exc:
+            logger.warning("Could not set admin commands for %s: %s", admin_id, exc)
+
+    logger.info(
+        "Bot initialised: @%s | admins=%s | db=%s",
+        getattr(application.bot, "username", None) or "unknown",
+        len(config.admin_ids),
+        config.db_path,
+    )
+
+
+def build_application(config: Settings) -> Application:
+    """Build a fresh Application (called again automatically after a crash)."""
+    db = Database(config.db_path, config.backups_dir)
+    users = UserRepository(db, config.default_language)
+    events = EventRepository(db)
+    features = FeatureRepository(db)
+    broadcasts = BroadcastRepository(db)
+
+    app = (
+        Application.builder()
+        .token(config.bot_token)
+        .defaults(Defaults(parse_mode=ParseMode.HTML, tzinfo=timezone.utc))
+        .build()
+    )
+
+    app.bot_data.update(
+        {
+            "config": config,
+            "db": db,
+            "users": users,
+            "events": events,
+            "features": features,
+            "broadcasts": broadcasts,
+            "stats": StatsService(
+                users,
+                events,
+                features,
+                config.db_path,
+                started_at=utcnow(),
+                timezone_name=config.timezone,
+            ),
+            "backup": BackupService(db, config.backups_dir, keep=config.backup_keep),
+            "broadcast_service": BroadcastService(
+                app.bot, users, events, broadcasts, delay=config.broadcast_delay
+            ),
+        }
+    )
+
+    private = filters.ChatType.PRIVATE
+
+    # Group -1: user registration, bans and maintenance checks run first.
+    app.add_handler(TypeHandler(Update, track_user), group=-1)
+
+    # Commands.
+    app.add_handler(CommandHandler("start", start_command, filters=private))
+    app.add_handler(CommandHandler("help", help_command, filters=private))
+    app.add_handler(CommandHandler("settings", settings_command, filters=private))
+    app.add_handler(CommandHandler("myid", myid_command, filters=private))
+    app.add_handler(CommandHandler("admin", admin_command, filters=private))
+
+    # Inline keyboards.
+    app.add_handler(CallbackQueryHandler(menu_callback, pattern=r"^menu:"))
+    app.add_handler(CallbackQueryHandler(settings_callback, pattern=r"^(settings:|lang:)"))
+    app.add_handler(CallbackQueryHandler(media_callback, pattern=r"^media:"))
+    app.add_handler(CallbackQueryHandler(admin_callback, pattern=r"^admin:"))
+
+    # Media and text.
+    app.add_handler(MessageHandler(filters.PHOTO & private, photo_handler))
+    app.add_handler(MessageHandler(filters.Document.ALL & private, document_handler))
+    app.add_handler(
+        MessageHandler(filters.TEXT & ~filters.COMMAND & private, text_message)
+    )
+    app.add_handler(MessageHandler(filters.COMMAND & private, unknown_command))
+
+    app.add_error_handler(error_handler)
+    app.post_init = post_init
+    return app
