@@ -28,7 +28,12 @@ def library_menu(lang: str, is_admin: bool) -> InlineKeyboardMarkup:
         ],
     ]
     if is_admin:
-        rows.append([_button(t(lang, "lib_add_book"), cb.LIB_HOME)])
+        rows.append(
+            [
+                _button(t(lang, "lib_add_book"), cb.BOOK_ADD_NEW),
+                _button(t(lang, "lib_delete_all"), cb.BOOK_DELETE_ALL),
+            ]
+        )
     rows.append([_button(t(lang, "btn_back"), cb.MENU_MAIN)])
     return InlineKeyboardMarkup(rows)
 
@@ -102,5 +107,14 @@ def book_delete_confirm(lang: str, book_id: int) -> InlineKeyboardMarkup:
         [
             [_button(t(lang, "btn_confirm"), cb.book_delete_yes(book_id))],
             [_button(t(lang, "btn_cancel"), cb.book_view(book_id))],
+        ]
+    )
+
+
+def delete_all_confirm(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [_button(t(lang, "btn_confirm"), cb.BOOK_DELETE_ALL_YES)],
+            [_button(t(lang, "btn_cancel"), cb.LIB_HOME)],
         ]
     )

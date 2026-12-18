@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from html import escape
 
-from telegram import Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 from bot.handlers.custom_buttons import handle_button_input
 from bot.handlers.library import _repo as books_repo
 from bot.handlers.library import _show_book, _show_list
 from bot.keyboards import admin_broadcast_confirm, back_to_main
+from bot.keyboards import callbacks as cb
 from bot.services.i18n import t
 from bot.utils.formatting import truncate
 from bot.utils.telegram_ui import get_lang
@@ -61,6 +62,74 @@ async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if is_admin and user_data is not None:
         if user_data.pop("awaiting_broadcast", False):
             await receive_broadcast(update, context)
+            return
+
+    # Add new book wizard (admin).
+    if is_admin and user_data is not None and user_data.get("awaiting_new_book"):
+        from bot.handlers.library import _repo as books_repo
+
+        wizard = user_data["awaiting_new_book"]
+        step = wizard["step"]
+        info = wizard["data"]
+        raw = (message.text or "").strip()
+        lang = get_lang(context, update)
+
+        if step == "title":
+            if not raw:
+                await message.reply_text(t(lang, "lib_new_title"))
+                return
+            info["title"] = raw
+            wizard["step"] = "author"
+            await message.reply_text(t(lang, "lib_new_author"))
+            return
+        if step == "author":
+            if not raw:
+                await message.reply_text(t(lang, "lib_new_author"))
+                return
+            info["author"] = raw
+            wizard["step"] = "description"
+            await message.reply_text(t(lang, "lib_new_description"))
+            return
+        if step == "description":
+            info["description"] = raw
+            wizard["step"] = "category"
+            from bot.keyboards.library import categories_menu
+
+            await message.reply_text(t(lang, "lib_new_category"), reply_markup=categories_menu(lang))
+            return
+        if step == "category_done":
+            info["category"] = raw
+            wizard["step"] = "year"
+            await message.reply_text(t(lang, "lib_new_year"))
+            return
+        if step == "year":
+            try:
+                info["year"] = int(float(raw))
+            except ValueError:
+                info["year"] = None
+            wizard["step"] = "pages"
+            await message.reply_text(t(lang, "lib_new_pages"))
+            return
+        if step == "pages":
+            try:
+                info["pages"] = int(float(raw))
+            except ValueError:
+                info["pages"] = None
+            wizard["step"] = "rating"
+            await message.reply_text(t(lang, "lib_new_rating"))
+            return
+        if step == "rating":
+            try:
+                info["rating"] = float(raw)
+            except ValueError:
+                info["rating"] = 0
+            info["famous"] = 0
+            await books_repo(context).upsert(info)
+            user_data.pop("awaiting_new_book", None)
+            await message.reply_text(
+                t(lang, "lib_new_saved", title=escape(info["title"])),
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(t(lang, "btn_back"), callback_data=cb.LIB_HOME)]]),
+            )
             return
 
     # Book field editing (admin).

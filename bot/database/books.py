@@ -142,3 +142,9 @@ class BookRepository:
             return False
         await self.db.execute("DELETE FROM books WHERE id = ?", (book_id,))
         return True
+
+    async def delete_all(self) -> int:
+        count = await self.count()
+        if count:
+            await self.db.execute("DELETE FROM books")
+        return int(count or 0)

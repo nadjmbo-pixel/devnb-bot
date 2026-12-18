@@ -14,6 +14,7 @@ from bot.keyboards.library import (
     book_edit_menu,
     books_list_menu,
     categories_menu,
+    delete_all_confirm,
     library_menu,
 )
 from bot.library.service import book_brief, book_card
@@ -152,6 +153,14 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
     if data.startswith(cb.BOOK_CAT):
         category = data[len(cb.BOOK_CAT) :]
+        # During the add-book wizard, this picks the new book's category.
+        if context.user_data and context.user_data.get("awaiting_new_book"):
+            wizard = context.user_data["awaiting_new_book"]
+            if wizard.get("step") == "category":
+                wizard["data"]["category"] = category
+                wizard["step"] = "category_done"
+                await show_panel(update, context, t(lang, "lib_new_year"), InlineKeyboardMarkup([]))
+                return
         books = await repo.by_category(category)
         await _show_list(update, context, lang, books, f"📂 {category}", 0)
         return
@@ -257,6 +266,44 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         books = await repo.all()
         await _show_list(update, context, lang, books, t(lang, "lib_all"), 0)
         await answer_callback(update, t(lang, "lib_book_deleted"))
+        return
+
+    if data == cb.BOOK_DELETE_ALL:
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        total = await repo.count()
+        await show_panel(
+            update,
+            context,
+            t(lang, "lib_delete_all_confirm", count=total),
+            delete_all_confirm(lang),
+        )
+        return
+
+    if data == cb.BOOK_DELETE_ALL_YES:
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        deleted = await repo.delete_all()
+        await show_panel(
+            update,
+            context,
+            t(lang, "lib_deleted_all", count=deleted),
+            library_menu(lang, True),
+        )
+        return
+
+    if data == cb.BOOK_ADD_NEW:
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        if context.user_data is not None:
+            context.user_data["awaiting_new_book"] = {"step": "title", "data": {}}
+        await show_panel(update, context, t(lang, "lib_new_title"), InlineKeyboardMarkup([]))
         return
 
     if data == cb.LIB_BACK:

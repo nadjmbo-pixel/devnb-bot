@@ -129,6 +129,8 @@ BOOK_DELETE = "bk:del:"
 BOOK_DELETE_YES = "bk:delyes:"
 BOOK_CLEAR_FILE = "bk:clrfile:"
 BOOK_ADD_NEW = "bk:new"
+BOOK_DELETE_ALL = "bk:delall"
+BOOK_DELETE_ALL_YES = "bk:delallyes"
 BOOK_FAMOUS_TOGGLE = "bk:famous:"
 
 

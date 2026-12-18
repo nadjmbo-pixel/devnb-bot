@@ -53,3 +53,13 @@ async def test_edit_and_delete(db) -> None:
     assert await repo.delete(bid) is True
     assert await repo.get(bid) is None
     assert await repo.delete(bid) is False
+
+
+async def test_delete_all(db) -> None:
+    repo = BookRepository(db)
+    await seed_catalog(repo)
+    assert await repo.count() >= 50
+    deleted = await repo.delete_all()
+    assert deleted >= 50
+    assert await repo.count() == 0
+    assert await repo.delete_all() == 0
