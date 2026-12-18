@@ -45,6 +45,25 @@ async def _guard(update: Update, context: ContextTypes.DEFAULT_TYPE) -> tuple[bo
 
 
 async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Admin bulk-upload inbox (visible only to the admin who enabled it).
+    if context.user_data and context.user_data.get("uploading_books"):
+        from bot.database.upload_inbox import UploadInboxRepository
+        from bot.services.i18n import t as _t
+
+        user = update.effective_user
+        if user and context.bot_data["config"].is_admin(user.id):
+            photo = update.effective_message.photo[-1] if update.effective_message and update.effective_message.photo else None
+            if photo:
+                repo = UploadInboxRepository(context.bot_data["db"])
+                await repo.add(
+                    file_id=photo.file_id,
+                    file_type="photo",
+                    file_name="photo.jpg",
+                    caption=update.effective_message.caption or "",
+                )
+                count = await repo.count_pending()
+                await update.effective_message.reply_text(_t(get_lang(context, update), "lib_upload_saved", count=count))
+        return
     # Book file attachment (admin).
     if context.user_data and context.user_data.get("awaiting_book_file"):
         from bot.handlers.library import _repo as books_repo
@@ -74,6 +93,25 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def document_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Admin bulk-upload inbox (visible only to the admin who enabled it).
+    if context.user_data and context.user_data.get("uploading_books"):
+        from bot.database.upload_inbox import UploadInboxRepository
+        from bot.services.i18n import t as _t
+
+        user = update.effective_user
+        if user and context.bot_data["config"].is_admin(user.id):
+            doc = update.effective_message.document if update.effective_message else None
+            if doc:
+                repo = UploadInboxRepository(context.bot_data["db"])
+                await repo.add(
+                    file_id=doc.file_id,
+                    file_type="document",
+                    file_name=doc.file_name or "book.pdf",
+                    caption=update.effective_message.caption or "",
+                )
+                count = await repo.count_pending()
+                await update.effective_message.reply_text(_t(get_lang(context, update), "lib_upload_saved", count=count))
+        return
     # Book file attachment (admin).
     if context.user_data and context.user_data.get("awaiting_book_file"):
         from bot.handlers.library import _repo as books_repo

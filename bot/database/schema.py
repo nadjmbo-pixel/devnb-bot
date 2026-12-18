@@ -6,6 +6,7 @@ transaction and stores the version in ``PRAGMA user_version``.
 """
 
 from .books_migration import BOOKS_MIGRATION
+from .upload_inbox_migration import UPLOAD_INBOX_MIGRATION
 
 MIGRATIONS: list[str] = [
     # v1 - initial schema
@@ -156,6 +157,8 @@ MIGRATIONS: list[str] = [
     """,
     # v6 - novels and books library
     BOOKS_MIGRATION,
+    # v7 - admin upload inbox
+    UPLOAD_INBOX_MIGRATION,
 ]
 
 SCHEMA_VERSION = len(MIGRATIONS)

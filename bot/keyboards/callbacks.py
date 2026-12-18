@@ -131,6 +131,10 @@ BOOK_CLEAR_FILE = "bk:clrfile:"
 BOOK_ADD_NEW = "bk:new"
 BOOK_DELETE_ALL = "bk:delall"
 BOOK_DELETE_ALL_YES = "bk:delallyes"
+BOOK_UPLOAD = "bk:upload"
+BOOK_PROCESS = "bk:process"
+BOOK_UPLOAD_STATUS = "bk:upstatus"
+BOOK_UPLOAD_CLEAR = "bk:upclear"
 BOOK_FAMOUS_TOGGLE = "bk:famous:"
 
 

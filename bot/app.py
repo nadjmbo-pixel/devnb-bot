@@ -25,6 +25,7 @@ from bot.config import Settings
 from bot.database import (
     BookRepository,
     BroadcastRepository,
+    UploadInboxRepository,
     CustomButtonRepository,
     Database,
     EventRepository,
@@ -181,6 +182,7 @@ def build_application(config: Settings) -> Application:
     broadcasts = BroadcastRepository(db)
     custom_buttons = CustomButtonRepository(db)
     books = BookRepository(db)
+    upload_inbox = UploadInboxRepository(db)
 
     app = (
         Application.builder()
@@ -205,6 +207,7 @@ def build_application(config: Settings) -> Application:
             "broadcasts": broadcasts,
             "custom_buttons": custom_buttons,
             "books": books,
+            "upload_inbox": upload_inbox,
             "stats": StatsService(
                 users,
                 events,

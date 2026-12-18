@@ -31,9 +31,11 @@ def library_menu(lang: str, is_admin: bool) -> InlineKeyboardMarkup:
         rows.append(
             [
                 _button(t(lang, "lib_add_book"), cb.BOOK_ADD_NEW),
-                _button(t(lang, "lib_delete_all"), cb.BOOK_DELETE_ALL),
+                _button(t(lang, "lib_upload_books"), cb.BOOK_UPLOAD),
             ]
         )
+        rows.append([_button(t(lang, "lib_process_books"), cb.BOOK_PROCESS)])
+        rows.append([_button(t(lang, "lib_delete_all"), cb.BOOK_DELETE_ALL)])
     rows.append([_button(t(lang, "btn_back"), cb.MENU_MAIN)])
     return InlineKeyboardMarkup(rows)
 

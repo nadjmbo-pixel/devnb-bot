@@ -63,3 +63,28 @@ async def test_delete_all(db) -> None:
     assert deleted >= 50
     assert await repo.count() == 0
     assert await repo.delete_all() == 0
+
+
+async def test_upload_processor(db) -> None:
+    from bot.database import UploadInboxRepository
+    from bot.library.processor import process_inbox, clean_filename, guess_author, guess_category
+
+    inbox = UploadInboxRepository(db)
+    books = BookRepository(db)
+    await inbox.add(file_id="f1", file_type="document", file_name="ثلاثية غرناطة - رضوى عاشور.pdf")
+    await inbox.add(file_id="f2", file_type="document", file_name="الفيل الأزرق.pdf")
+    assert await inbox.count_pending() == 2
+
+    assert clean_filename("١٢٣_موسم-الهجرة-إلى-الشمال.pdf") == "موسم الهجرة إلى الشمال"
+    assert guess_author("كتاب لنجيب محفوظ") == "نجيب محفوظ"
+    assert guess_category("الجريمة والعقاب") == "غموض وجريمة"
+
+    processed = await process_inbox(inbox, books)
+    assert processed == 2
+    assert await inbox.count_pending() == 0
+    assert await books.count() == 2
+    rows = await books.all()
+    titles = {r["title"] for r in rows}
+    assert any("غرناطة" in t for t in titles)
+    assert any("الأزرق" in t for t in titles)
+    assert all(r["file_id"] for r in rows)

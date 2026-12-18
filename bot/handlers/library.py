@@ -288,6 +288,43 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         )
         return
 
+    if data == cb.BOOK_UPLOAD:
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        if context.user_data is not None:
+            context.user_data["uploading_books"] = True
+        count = await context.bot_data["upload_inbox"].count_pending()
+        await show_panel(
+            update,
+            context,
+            t(lang, "lib_upload_prompt", count=count),
+            InlineKeyboardMarkup([[InlineKeyboardButton(t(lang, "btn_back"), callback_data=cb.LIB_HOME)]]),
+        )
+        return
+
+    if data == cb.BOOK_PROCESS:
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        count = await context.bot_data["upload_inbox"].count_pending()
+        if not count:
+            await answer_callback(update, t(lang, "lib_no_pending"), show_alert=True)
+            return
+        from bot.library.processor import process_inbox
+
+        processed = await process_inbox(context.bot_data["upload_inbox"], repo)
+        await answer_callback(update, t(lang, "lib_processed", count=processed))
+        user = update.effective_user
+        is_admin = bool(user and context.bot_data["config"].is_admin(user.id))
+        total = await repo.count()
+        await show_panel(
+            update, context, t(lang, "lib_title", count=total), library_menu(lang, is_admin)
+        )
+        return
+
     if data == cb.BOOK_ADD_NEW:
         user = update.effective_user
         if not (user and context.bot_data["config"].is_admin(user.id)):
