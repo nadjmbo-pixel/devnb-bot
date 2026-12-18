@@ -27,10 +27,11 @@ def main_menu(lang: str, is_admin: bool = False, custom_buttons=None) -> InlineK
     """
     custom_buttons = custom_buttons or []
     rows = [
-        [_button(str(button["label"]), cb.btn_view(int(button["id"])))]
-        for button in custom_buttons
+        [_button(t(lang, "lib_famous"), cb.LIB_HOME)],
     ]
-    # No default buttons at all. If there are no custom buttons the menu is empty.
+    for button in custom_buttons:
+        rows.append([_button(str(button["label"]), cb.btn_view(int(button["id"])))])
+    # Only the library button plus admin-created custom buttons are shown.
     return InlineKeyboardMarkup(rows)
 
 

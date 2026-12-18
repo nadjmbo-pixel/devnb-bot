@@ -1,0 +1,39 @@
+"""Tests for the books library."""
+
+from __future__ import annotations
+
+from bot.database import BookRepository
+from bot.library import seed_catalog, book_card
+
+
+async def test_seed_and_browse(db) -> None:
+    repo = BookRepository(db)
+    count = await seed_catalog(repo)
+    assert count >= 50
+    assert len(await repo.all()) >= 50
+    assert len(await repo.famous(5)) == 5
+    assert len(await repo.categories()) >= 6
+
+
+async def test_search_and_card(db) -> None:
+    repo = BookRepository(db)
+    await seed_catalog(repo)
+    assert len(await repo.search("محفوظ")) >= 5
+    assert len(await repo.search("دوستويفسكي")) >= 2
+    assert len(await repo.by_category("تاريخية")) >= 5
+    book = (await repo.all())[0]
+    card = book_card(book)
+    assert "📚" in card and book["title"] in card
+    assert "✍️" in card
+
+
+async def test_file_attachment(db) -> None:
+    repo = BookRepository(db)
+    await seed_catalog(repo)
+    book = (await repo.all())[0]
+    await repo.set_file(int(book["id"]), "file-id-123", "document")
+    refreshed = await repo.get(int(book["id"]))
+    assert refreshed["file_id"] == "file-id-123"
+    await repo.clear_file(int(book["id"]))
+    refreshed = await repo.get(int(book["id"]))
+    assert not refreshed["file_id"]

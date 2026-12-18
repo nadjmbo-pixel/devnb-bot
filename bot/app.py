@@ -23,6 +23,7 @@ from telegram.ext import (
 from bot import __version__
 from bot.config import Settings
 from bot.database import (
+    BookRepository,
     BroadcastRepository,
     CustomButtonRepository,
     Database,
@@ -38,12 +39,14 @@ from bot.handlers.admin import admin_callback, admin_command
 from bot.handlers.custom_buttons import custom_button_callback, custom_button_command
 from bot.handlers.developer import developer_callback, developer_command
 from bot.handlers.errors import error_handler
+from bot.handlers.library import library_callback, library_command
 from bot.handlers.media import document_handler, media_callback, photo_handler
 from bot.handlers.menu import menu_callback
 from bot.handlers.settings import settings_callback, settings_command
 from bot.handlers.start import help_command, myid_command, start_command
 from bot.handlers.text import text_message, unknown_command
 from bot.handlers.track import track_user
+from bot.library import seed_catalog
 from bot.services.backup import BackupService
 from bot.services.broadcast import BroadcastService
 from bot.services.stats import StatsService
@@ -52,7 +55,8 @@ from bot.utils.formatting import utcnow
 logger = logging.getLogger(__name__)
 
 DEFAULT_COMMANDS = [
-    BotCommand("start", "🏠 Main menu"),
+    BotCommand("start", "🏠 القائمة الرئيسية"),
+    BotCommand("library", "📚 مكتبة الروايات"),
     BotCommand("help", "📚 Help"),
     BotCommand("settings", "⚙️ Settings"),
     BotCommand("myid", "🆔 Show my Telegram ID"),
@@ -98,6 +102,15 @@ async def post_init(application: Application) -> None:
     await db.initialize()
     await features.seed()
     await events.log("INFO", "app", f"Bot started (v{__version__})")
+
+    # Seed the 50-book library catalog (idempotent).
+    books_repo = application.bot_data.get("books")
+    if books_repo is not None:
+        try:
+            total = await seed_catalog(books_repo)
+            await events.log("INFO", "library", f"Library ready: {total} books")
+        except Exception:
+            logger.exception("Could not seed book catalog")
 
     # Restore admin-created buttons from the committed JSON file if the DB is empty.
     buttons_repo = application.bot_data.get("custom_buttons")
@@ -167,6 +180,7 @@ def build_application(config: Settings) -> Application:
     features = FeatureRepository(db)
     broadcasts = BroadcastRepository(db)
     custom_buttons = CustomButtonRepository(db)
+    books = BookRepository(db)
 
     app = (
         Application.builder()
@@ -190,6 +204,7 @@ def build_application(config: Settings) -> Application:
             "features": features,
             "broadcasts": broadcasts,
             "custom_buttons": custom_buttons,
+            "books": books,
             "stats": StatsService(
                 users,
                 events,
@@ -218,6 +233,7 @@ def build_application(config: Settings) -> Application:
     app.add_handler(CommandHandler("admin", admin_command, filters=private))
     app.add_handler(CommandHandler("buttons", custom_button_command, filters=private))
     app.add_handler(CommandHandler("developer", developer_command, filters=private))
+    app.add_handler(CommandHandler("library", library_command, filters=private))
 
     # Inline keyboards.
     app.add_handler(CallbackQueryHandler(menu_callback, pattern=r"^menu:"))
@@ -226,6 +242,7 @@ def build_application(config: Settings) -> Application:
     app.add_handler(CallbackQueryHandler(admin_callback, pattern=r"^admin:"))
     app.add_handler(CallbackQueryHandler(custom_button_callback, pattern=r"^btn:"))
     app.add_handler(CallbackQueryHandler(developer_callback, pattern=r"^dash:"))
+    app.add_handler(CallbackQueryHandler(library_callback, pattern=r"^lib:|^bk:"))
 
     # Media and text.
     app.add_handler(MessageHandler(filters.PHOTO & private, photo_handler))

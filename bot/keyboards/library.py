@@ -1,0 +1,70 @@
+"""Book library keyboards."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+from bot.keyboards import callbacks as cb
+from bot.library.service import CATEGORIES
+from bot.services.i18n import t
+from bot.utils.formatting import truncate
+
+
+def _button(text: str, data: str) -> InlineKeyboardButton:
+    return InlineKeyboardButton(text, callback_data=data)
+
+
+def library_menu(lang: str, is_admin: bool) -> InlineKeyboardMarkup:
+    rows = [
+        [
+            _button(t(lang, "lib_famous"), cb.LIB_FAMOUS),
+            _button(t(lang, "lib_categories"), cb.LIB_CATS),
+        ],
+        [
+            _button(t(lang, "lib_all"), cb.LIB_ALL),
+            _button(t(lang, "lib_search"), cb.LIB_SEARCH),
+        ],
+    ]
+    if is_admin:
+        rows.append([_button(t(lang, "lib_add_book"), cb.LIB_HOME)])
+    rows.append([_button(t(lang, "btn_back"), cb.MENU_MAIN)])
+    return InlineKeyboardMarkup(rows)
+
+
+def categories_menu(lang: str) -> InlineKeyboardMarkup:
+    rows = []
+    for category in CATEGORIES:
+        rows.append([_button(category, cb.book_cat(category))])
+    rows.append([_button(t(lang, "btn_back"), cb.LIB_HOME)])
+    return InlineKeyboardMarkup(rows)
+
+
+def books_list_menu(books: list[dict[str, Any]], lang: str, page: int, total_pages: int) -> InlineKeyboardMarkup:
+    rows = [
+        [_button(truncate(f"📖 {b['title']} — {b['author']}", 55), cb.book_view(int(b["id"])))]
+        for b in books
+    ]
+    nav = []
+    if page > 0:
+        nav.append(_button(t(lang, "btn_prev"), cb.book_page(page - 1)))
+    nav.append(_button(f"{page + 1}/{total_pages}", cb.book_page(page)))
+    if page + 1 < total_pages:
+        nav.append(_button(t(lang, "btn_next"), cb.book_page(page + 1)))
+    if nav:
+        rows.append(nav)
+    rows.append([_button(t(lang, "btn_back"), cb.LIB_HOME)])
+    return InlineKeyboardMarkup(rows)
+
+
+def book_detail_menu(book: dict[str, Any], lang: str, is_admin: bool) -> InlineKeyboardMarkup:
+    rows = []
+    if book.get("file_id"):
+        rows.append([_button(t(lang, "lib_download"), cb.book_view(int(book["id"])))])
+    if book.get("read_url"):
+        rows.append([_button(t(lang, "lib_read_buy"), cb.book_view(int(book["id"])))])
+    if is_admin:
+        rows.append([_button(t(lang, "lib_attach_file"), cb.book_add_file(int(book["id"])))])
+    rows.append([_button(t(lang, "btn_back"), cb.LIB_BACK)])
+    return InlineKeyboardMarkup(rows)

@@ -5,6 +5,8 @@ instead; ``Database.initialize`` applies pending migrations in order inside a
 transaction and stores the version in ``PRAGMA user_version``.
 """
 
+from .books_migration import BOOKS_MIGRATION
+
 MIGRATIONS: list[str] = [
     # v1 - initial schema
     """
@@ -152,6 +154,8 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX IF NOT EXISTS idx_button_options_button ON button_options(button_id, position);
     """,
+    # v6 - novels and books library
+    BOOKS_MIGRATION,
 ]
 
 SCHEMA_VERSION = len(MIGRATIONS)

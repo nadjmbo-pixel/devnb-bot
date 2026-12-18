@@ -88,3 +88,35 @@ def btn_delete(button_id: int) -> str:
 
 def btn_view_option(option_id: int) -> str:
     return f"btn:view_opt:{int(option_id)}"
+
+
+# ---------------------------------------------------------------------------
+# Books library
+# ---------------------------------------------------------------------------
+LIB_HOME = "lib:home"
+LIB_ALL = "lib:all"
+LIB_FAMOUS = "lib:famous"
+LIB_CATS = "lib:cats"
+LIB_SEARCH = "lib:search"
+LIB_BACK = "lib:back"
+
+BOOK_VIEW = "bk:v:"
+BOOK_CAT = "bk:c:"
+BOOK_PAGE = "bk:p:"
+BOOK_ADD_FILE = "bk:file:"
+
+
+def book_view(book_id: int) -> str:
+    return f"{BOOK_VIEW}{int(book_id)}"
+
+
+def book_cat(category: str) -> str:
+    return f"{BOOK_CAT}{category}"
+
+
+def book_page(page: int) -> str:
+    return f"{BOOK_PAGE}{max(0, int(page))}"
+
+
+def book_add_file(book_id: int) -> str:
+    return f"{BOOK_ADD_FILE}{int(book_id)}"

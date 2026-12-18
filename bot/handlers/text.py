@@ -8,6 +8,8 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from bot.handlers.custom_buttons import handle_button_input
+from bot.handlers.library import _repo as books_repo
+from bot.handlers.library import _show_book, _show_list
 from bot.keyboards import admin_broadcast_confirm, back_to_main
 from bot.services.i18n import t
 from bot.utils.formatting import truncate
@@ -60,6 +62,27 @@ async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         if user_data.pop("awaiting_broadcast", False):
             await receive_broadcast(update, context)
             return
+
+    # Book search input (any user).
+    if user_data is not None and user_data.pop("awaiting_book_search", False):
+        query = (message.text or "").strip()
+        lang = get_lang(context, update)
+        if not query:
+            await message.reply_text(t(lang, "lib_search_empty"))
+            return
+        results = await books_repo(context).search(query)
+        if not results:
+            await message.reply_text(t(lang, "lib_no_results", query=query))
+            return
+        await _show_list(
+            update,
+            context,
+            lang,
+            results,
+            t(lang, "lib_results", query=query, count=len(results)),
+            0,
+        )
+        return
 
     lang = get_lang(context, update)
     # Intentionally silent: the bot shows nothing on normal messages.

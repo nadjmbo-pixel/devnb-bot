@@ -74,9 +74,9 @@ async def test_start_command_sends_empty_menu(settings) -> None:
     text, kwargs = message.replies[0]
     assert "أهلاً" in text
     keyboard = kwargs["reply_markup"].inline_keyboard
-    # No default buttons — menu is empty until the admin adds buttons.
     callbacks = [button.callback_data for row in keyboard for button in row]
-    assert callbacks == []
+    # Only the library button is shown by default; admin adds all other buttons.
+    assert "lib:home" in callbacks
 
 
 async def test_start_command_shows_custom_buttons(settings) -> None:

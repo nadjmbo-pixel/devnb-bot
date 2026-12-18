@@ -45,6 +45,18 @@ async def _guard(update: Update, context: ContextTypes.DEFAULT_TYPE) -> tuple[bo
 
 
 async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Book file attachment (admin).
+    if context.user_data and context.user_data.get("awaiting_book_file"):
+        from bot.handlers.library import _repo as books_repo
+        from bot.services.i18n import t as _t
+
+        book_id = context.user_data.pop("awaiting_book_file")
+        photo = update.effective_message.photo[-1] if update.effective_message and update.effective_message.photo else None
+        if photo:
+            await books_repo(context).set_file(book_id, photo.file_id, "photo")
+            lang = get_lang(context, update)
+            await update.effective_message.reply_text(_t(lang, "lib_file_saved"))
+        return
     # Button wizard consumes photos first (file attachment steps).
     if await handle_button_input(update, context):
         return
@@ -62,6 +74,18 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def document_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Book file attachment (admin).
+    if context.user_data and context.user_data.get("awaiting_book_file"):
+        from bot.handlers.library import _repo as books_repo
+        from bot.services.i18n import t as _t
+
+        book_id = context.user_data.pop("awaiting_book_file")
+        doc = update.effective_message.document if update.effective_message else None
+        if doc:
+            await books_repo(context).set_file(book_id, doc.file_id, "document")
+            lang = get_lang(context, update)
+            await update.effective_message.reply_text(_t(lang, "lib_file_saved"))
+        return
     # Button wizard consumes documents first (file attachment steps).
     if await handle_button_input(update, context):
         return
