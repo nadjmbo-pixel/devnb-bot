@@ -65,6 +65,45 @@ async def test_delete_all(db) -> None:
     assert await repo.delete_all() == 0
 
 
+async def test_processed_callback_no_import_error(db) -> None:
+    """Regression: the upload-process callback must build its keyboard."""
+    from types import SimpleNamespace
+    from bot.handlers.library import library_callback
+    from bot.database import UploadInboxRepository
+
+    inbox = UploadInboxRepository(db)
+    await inbox.add(file_id="f1", file_type="document", file_name="test.pdf")
+    repo = BookRepository(db)
+    await seed_catalog(repo)
+
+    class Q:
+        def __init__(self):
+            self.data = "bk:process"
+            self.answers = []
+            self.edits = []
+            self.message = SimpleNamespace(chat_id=999)
+
+        async def answer(self, text=None, show_alert=False):
+            self.answers.append(text)
+
+        async def edit_message_text(self, text, **kwargs):
+            self.edits.append(text)
+
+    query = Q()
+    update = SimpleNamespace(effective_user=SimpleNamespace(id=111), callback_query=query, effective_message=query.message)
+    context = SimpleNamespace(
+        bot_data={
+            "config": SimpleNamespace(is_admin=lambda uid: uid == 111),
+            "books": repo,
+            "upload_inbox": inbox,
+        },
+        user_data={"lang": "ar"},
+    )
+    await library_callback(update, context)
+    assert query.answers and query.edits
+    assert await inbox.count_pending() == 0
+
+
 async def test_upload_processor(db) -> None:
     from bot.database import UploadInboxRepository
     from bot.library.processor import process_inbox, clean_filename, guess_author, guess_category
