@@ -110,3 +110,35 @@ class BookRepository:
 
     async def clear_file(self, book_id: int) -> None:
         await self.set_file(book_id, "", "")
+
+    async def update_field(self, book_id: int, field: str, value: Any) -> bool:
+        """Update one allowed field of a book. Returns True if it exists."""
+        allowed = {
+            "title",
+            "author",
+            "category",
+            "year",
+            "pages",
+            "rating",
+            "description",
+            "cover_url",
+            "read_url",
+            "famous",
+            "sort_order",
+        }
+        if field not in allowed:
+            return False
+        if await self.get(book_id) is None:
+            return False
+        await self.db.execute(
+            f"UPDATE books SET {field} = ?, updated_at = ? WHERE id = ?",
+            (value, utcnow_iso(), book_id),
+        )
+        return True
+
+    async def delete(self, book_id: int) -> bool:
+        row = await self.get(book_id)
+        if row is None:
+            return False
+        await self.db.execute("DELETE FROM books WHERE id = ?", (book_id,))
+        return True

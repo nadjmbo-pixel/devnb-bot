@@ -63,6 +63,34 @@ async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             await receive_broadcast(update, context)
             return
 
+    # Book field editing (admin).
+    if is_admin and user_data is not None and user_data.get("awaiting_book_edit"):
+        book_id, field = user_data.pop("awaiting_book_edit")
+        from bot.handlers.library import _repo as books_repo
+
+        repo = books_repo(context)
+        raw = (message.text or "").strip()
+        value: Any = raw
+        if field in ("year", "pages", "rating", "famous"):
+            try:
+                value = int(float(raw))
+            except ValueError:
+                await message.reply_text(t(get_lang(context, update), "lib_invalid_number"))
+                return
+        await repo.update_field(int(book_id), field, value)
+        book = await repo.get(int(book_id))
+        lang = get_lang(context, update)
+        if book is not None:
+            from bot.keyboards.library import book_edit_menu
+
+            await message.reply_text(
+                t(lang, "lib_field_saved", field=field, value=escape(raw[:100])),
+                reply_markup=book_edit_menu(book, lang),
+            )
+        else:
+            await message.reply_text(t(lang, "lib_not_found"))
+        return
+
     # Book search input (any user).
     if user_data is not None and user_data.pop("awaiting_book_search", False):
         query = (message.text or "").strip()

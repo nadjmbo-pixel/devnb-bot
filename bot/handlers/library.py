@@ -9,7 +9,9 @@ from telegram.ext import ContextTypes
 
 from bot.keyboards import callbacks as cb
 from bot.keyboards.library import (
+    book_delete_confirm,
     book_detail_menu,
+    book_edit_menu,
     books_list_menu,
     categories_menu,
     library_menu,
@@ -173,6 +175,88 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         if context.user_data is not None:
             context.user_data["awaiting_book_file"] = book_id
         await show_panel(update, context, t(lang, "lib_send_file_prompt"), InlineKeyboardMarkup([]))
+        return
+
+    # ------------------------------------------------------------- admin editing
+    if data.startswith(cb.BOOK_EDIT):
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        book_id = int(data[len(cb.BOOK_EDIT) :])
+        book = await repo.get(book_id)
+        if book is None:
+            await answer_callback(update, t(lang, "lib_not_found"), show_alert=True)
+            return
+        await show_panel(
+            update,
+            context,
+            t(lang, "lib_edit_title_header", title=book["title"]),
+            book_edit_menu(book, lang),
+        )
+        return
+
+    if data.startswith(cb.BOOK_SET):
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        rest = data[len(cb.BOOK_SET) :]
+        book_id_str, field = rest.split(":", 1)
+        book_id = int(book_id_str)
+        if await repo.get(book_id) is None:
+            await answer_callback(update, t(lang, "lib_not_found"), show_alert=True)
+            return
+        if context.user_data is not None:
+            context.user_data["awaiting_book_edit"] = (book_id, field)
+        await show_panel(update, context, t(lang, "lib_edit_send_value", field=field), InlineKeyboardMarkup([]))
+        return
+
+    if data.startswith(cb.BOOK_CLEAR_FILE):
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        book_id = int(data[len(cb.BOOK_CLEAR_FILE) :])
+        await repo.clear_file(book_id)
+        book = await repo.get(book_id)
+        if book:
+            await show_panel(
+                update,
+                context,
+                t(lang, "lib_file_cleared"),
+                book_edit_menu(book, lang),
+            )
+        return
+
+    if data.startswith(cb.BOOK_DELETE):
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        book_id = int(data[len(cb.BOOK_DELETE) :])
+        book = await repo.get(book_id)
+        if book is None:
+            await answer_callback(update, t(lang, "lib_not_found"), show_alert=True)
+            return
+        await show_panel(
+            update,
+            context,
+            t(lang, "lib_delete_confirm", title=book["title"]),
+            book_delete_confirm(lang, book_id),
+        )
+        return
+
+    if data.startswith(cb.BOOK_DELETE_YES):
+        user = update.effective_user
+        if not (user and context.bot_data["config"].is_admin(user.id)):
+            await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
+            return
+        book_id = int(data[len(cb.BOOK_DELETE_YES) :])
+        await repo.delete(book_id)
+        books = await repo.all()
+        await _show_list(update, context, lang, books, t(lang, "lib_all"), 0)
+        await answer_callback(update, t(lang, "lib_book_deleted"))
         return
 
     if data == cb.LIB_BACK:

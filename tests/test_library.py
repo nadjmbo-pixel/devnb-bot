@@ -37,3 +37,19 @@ async def test_file_attachment(db) -> None:
     await repo.clear_file(int(book["id"]))
     refreshed = await repo.get(int(book["id"]))
     assert not refreshed["file_id"]
+
+
+async def test_edit_and_delete(db) -> None:
+    repo = BookRepository(db)
+    await seed_catalog(repo)
+    book = (await repo.all())[0]
+    bid = int(book["id"])
+    assert await repo.update_field(bid, "title", "عنوان جديد") is True
+    assert await repo.update_field(bid, "year", 2020) is True
+    refreshed = await repo.get(bid)
+    assert refreshed["title"] == "عنوان جديد"
+    assert refreshed["year"] == 2020
+    assert await repo.update_field(99999, "title", "x") is False
+    assert await repo.delete(bid) is True
+    assert await repo.get(bid) is None
+    assert await repo.delete(bid) is False

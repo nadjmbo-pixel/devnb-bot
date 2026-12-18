@@ -120,3 +120,33 @@ def book_page(page: int) -> str:
 
 def book_add_file(book_id: int) -> str:
     return f"{BOOK_ADD_FILE}{int(book_id)}"
+
+
+# Book editing (admin)
+BOOK_EDIT = "bk:edit:"
+BOOK_SET = "bk:set:"
+BOOK_DELETE = "bk:del:"
+BOOK_DELETE_YES = "bk:delyes:"
+BOOK_CLEAR_FILE = "bk:clrfile:"
+BOOK_ADD_NEW = "bk:new"
+BOOK_FAMOUS_TOGGLE = "bk:famous:"
+
+
+def book_edit(book_id: int) -> str:
+    return f"{BOOK_EDIT}{int(book_id)}"
+
+
+def book_set(book_id: int, field: str) -> str:
+    return f"{BOOK_SET}{int(book_id)}:{field}"
+
+
+def book_delete(book_id: int) -> str:
+    return f"{BOOK_DELETE}{int(book_id)}"
+
+
+def book_delete_yes(book_id: int) -> str:
+    return f"{BOOK_DELETE_YES}{int(book_id)}"
+
+
+def book_clear_file(book_id: int) -> str:
+    return f"{BOOK_CLEAR_FILE}{int(book_id)}"
