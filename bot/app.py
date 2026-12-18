@@ -31,6 +31,7 @@ from bot.database import (
     TaskRepository,
     UserRepository,
 )
+from bot.database.button_persistence import export_buttons, import_buttons
 from bot.handlers.admin import admin_callback, admin_command
 from bot.handlers.custom_buttons import custom_button_callback, custom_button_command
 from bot.handlers.developer import developer_callback, developer_command
@@ -73,6 +74,19 @@ async def post_init(application: Application) -> None:
     await features.seed()
     await events.log("INFO", "app", f"Bot started (v{__version__})")
 
+    # Restore admin-created buttons from the committed JSON file if the DB is empty.
+    buttons_repo = application.bot_data.get("custom_buttons")
+    if buttons_repo is not None:
+        try:
+            path = config.data_dir / "buttons.json"
+            restored = await import_buttons(buttons_repo, path)
+            if restored:
+                await events.log(
+                    "INFO", "app", f"Restored {restored} custom button(s) from {path.name}"
+                )
+        except Exception:  # noqa: BLE001 - never block startup on restore
+            logger.exception("Could not restore custom buttons")
+
     try:
         await application.bot.set_my_commands(
             DEFAULT_COMMANDS, scope=BotCommandScopeDefault()
@@ -95,6 +109,19 @@ async def post_init(application: Application) -> None:
         len(config.admin_ids),
         config.db_path,
     )
+
+
+async def post_shutdown(application: Application) -> None:
+    """Export buttons so the next worker run can restore them."""
+    config: Settings = application.bot_data["config"]
+    buttons_repo = application.bot_data.get("custom_buttons")
+    if buttons_repo is not None:
+        try:
+            path = config.data_dir / "buttons.json"
+            count = await export_buttons(buttons_repo, path)
+            logger.info("Exported %s custom button(s) to %s", count, path)
+        except Exception:  # noqa: BLE001
+            logger.exception("Could not export custom buttons")
 
 
 def build_application(config: Settings) -> Application:
@@ -175,4 +202,5 @@ def build_application(config: Settings) -> Application:
 
     app.add_error_handler(error_handler)
     app.post_init = post_init
+    app.post_shutdown = post_shutdown
     return app

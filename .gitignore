@@ -16,6 +16,7 @@ __pycache__/
 # Runtime data
 data/*
 !data/.gitkeep
+!data/buttons.json
 logs/*
 !logs/.gitkeep
 backups/*

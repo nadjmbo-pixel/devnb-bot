@@ -1,0 +1,49 @@
+name: Bot Worker
+
+on:
+  schedule:
+    # GitHub Actions jobs run max 6 hours; start a fresh shift every 6 hours.
+    # The new shift waits on Telegram Conflict until the old one is terminated.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-worker
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
+          DEFAULT_LANGUAGE: ar
+        run: python main.py
+
+      - name: Save custom buttons
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/buttons.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync custom buttons"
+            git push
+          fi
