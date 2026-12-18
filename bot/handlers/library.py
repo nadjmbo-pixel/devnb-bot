@@ -153,14 +153,6 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
     if data.startswith(cb.BOOK_CAT):
         category = data[len(cb.BOOK_CAT) :]
-        # During the add-book wizard, this picks the new book's category.
-        if context.user_data and context.user_data.get("awaiting_new_book"):
-            wizard = context.user_data["awaiting_new_book"]
-            if wizard.get("step") == "category":
-                wizard["data"]["category"] = category
-                wizard["step"] = "category_done"
-                await show_panel(update, context, t(lang, "lib_new_year"), InlineKeyboardMarkup([]))
-                return
         books = await repo.by_category(category)
         await _show_list(update, context, lang, books, f"📂 {category}", 0)
         return
@@ -302,8 +294,8 @@ async def library_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             await answer_callback(update, t(lang, "admin_denied"), show_alert=True)
             return
         if context.user_data is not None:
-            context.user_data["awaiting_new_book"] = {"step": "title", "data": {}}
-        await show_panel(update, context, t(lang, "lib_new_title"), InlineKeyboardMarkup([]))
+            context.user_data["awaiting_new_book"] = True
+        await show_panel(update, context, t(lang, "lib_new_quick"), InlineKeyboardMarkup([]))
         return
 
     if data == cb.LIB_BACK:
