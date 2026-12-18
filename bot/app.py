@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from contextlib import suppress
 from datetime import timezone
 
 from telegram import BotCommand, BotCommandScopeChat, BotCommandScopeDefault, Update
@@ -63,6 +65,29 @@ ADMIN_COMMANDS = [
 ]
 
 
+async def _sync_buttons_loop(application: Application) -> None:
+    """Export custom buttons every 30s so a hard kill cannot lose them.
+
+    The cloud worker (GitHub Actions / Render) starts with an empty database
+    every shift, so data/buttons.json is the only state that travels between
+    runs. Exporting only on shutdown loses everything when the job is killed
+    by its 6-hour timeout, hence the periodic flush.
+    """
+    config: Settings = application.bot_data["config"]
+    buttons_repo = application.bot_data.get("custom_buttons")
+    if buttons_repo is None:
+        return
+    path = config.data_dir / "buttons.json"
+    while True:
+        await asyncio.sleep(30)
+        try:
+            await export_buttons(buttons_repo, path)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 - never crash the bot on sync errors
+            logger.exception("Could not export custom buttons")
+
+
 async def post_init(application: Application) -> None:
     """Run after the bot is initialised and before polling starts."""
     config: Settings = application.bot_data["config"]
@@ -86,6 +111,11 @@ async def post_init(application: Application) -> None:
                 )
         except Exception:  # noqa: BLE001 - never block startup on restore
             logger.exception("Could not restore custom buttons")
+
+    # Keep data/buttons.json fresh while the bot runs (see _sync_buttons_loop).
+    application.bot_data["buttons_sync_task"] = asyncio.create_task(
+        _sync_buttons_loop(application)
+    )
 
     try:
         await application.bot.set_my_commands(
@@ -114,6 +144,11 @@ async def post_init(application: Application) -> None:
 async def post_shutdown(application: Application) -> None:
     """Export buttons so the next worker run can restore them."""
     config: Settings = application.bot_data["config"]
+    task = application.bot_data.pop("buttons_sync_task", None)
+    if task is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
     buttons_repo = application.bot_data.get("custom_buttons")
     if buttons_repo is not None:
         try:

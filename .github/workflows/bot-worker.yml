@@ -30,20 +30,31 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run bot
+      - name: Run bot and sync buttons
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
           DEFAULT_LANGUAGE: ar
-        run: python main.py
-
-      - name: Save custom buttons
-        continue-on-error: true
         run: |
+          set -u
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/buttons.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Sync custom buttons"
-            git push
-          fi
+
+          python main.py &
+          BOT_PID=$!
+          trap 'kill "$BOT_PID" 2>/dev/null || true' TERM INT
+
+          # This job is killed after 6 hours, so commit the button state every
+          # 2 minutes instead of only after the bot exits. data/bot.db is
+          # git-ignored, therefore data/buttons.json is the only state that
+          # survives between shifts.
+          while kill -0 "$BOT_PID" 2>/dev/null; do
+            sleep 120
+            if ! git diff --quiet -- data/buttons.json; then
+              git add data/buttons.json
+              git commit -m "Sync custom buttons" || true
+              git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+              git push >/dev/null 2>&1 || echo "push failed, will retry next cycle"
+            fi
+          done
+          wait "$BOT_PID" || true
