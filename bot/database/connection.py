@@ -77,7 +77,7 @@ class Database:
         try:
             cursor = conn.execute(sql, params)
             conn.commit()
-            return int(cursor.lastrowid or 0)
+            return int(cursor.lastrowid or cursor.rowcount or 0)
         finally:
             conn.close()
 

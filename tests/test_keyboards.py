@@ -19,8 +19,10 @@ from bot.keyboards import (
 from bot.keyboards.inline import broadcast_cancel_keyboard
 
 
-def _assert_valid(markup: InlineKeyboardMarkup) -> None:
+def _assert_valid(markup: InlineKeyboardMarkup, allow_empty: bool = False) -> None:
     assert isinstance(markup, InlineKeyboardMarkup)
+    if allow_empty and not markup.inline_keyboard:
+        return
     assert markup.inline_keyboard
     for row in markup.inline_keyboard:
         assert row
@@ -47,7 +49,7 @@ def test_all_static_keyboards_are_valid() -> None:
             delete_confirm(123456789, lang),
         ]
         for markup in markups:
-            _assert_valid(markup)
+            _assert_valid(markup, allow_empty=True)
 
 
 def test_features_menu() -> None:

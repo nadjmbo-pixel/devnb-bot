@@ -22,12 +22,18 @@ from bot import __version__
 from bot.config import Settings
 from bot.database import (
     BroadcastRepository,
+    CustomButtonRepository,
     Database,
     EventRepository,
     FeatureRepository,
+    PreferenceRepository,
+    ProjectRepository,
+    TaskRepository,
     UserRepository,
 )
 from bot.handlers.admin import admin_callback, admin_command
+from bot.handlers.custom_buttons import custom_button_callback, custom_button_command
+from bot.handlers.developer import developer_callback, developer_command
 from bot.handlers.errors import error_handler
 from bot.handlers.media import document_handler, media_callback, photo_handler
 from bot.handlers.menu import menu_callback
@@ -49,7 +55,11 @@ DEFAULT_COMMANDS = [
     BotCommand("myid", "🆔 Show my Telegram ID"),
 ]
 
-ADMIN_COMMAND = BotCommand("admin", "🛠 Admin panel")
+ADMIN_COMMANDS = [
+    BotCommand("admin", "🛠 Admin panel"),
+    BotCommand("developer", "🧑‍💻 Developer panel"),
+    BotCommand("buttons", "🔘 Custom buttons"),
+]
 
 
 async def post_init(application: Application) -> None:
@@ -73,7 +83,7 @@ async def post_init(application: Application) -> None:
     for admin_id in config.admin_ids:
         try:
             await application.bot.set_my_commands(
-                [*DEFAULT_COMMANDS, ADMIN_COMMAND],
+                [*DEFAULT_COMMANDS, *ADMIN_COMMANDS],
                 scope=BotCommandScopeChat(chat_id=admin_id),
             )
         except TelegramError as exc:
@@ -94,11 +104,18 @@ def build_application(config: Settings) -> Application:
     events = EventRepository(db)
     features = FeatureRepository(db)
     broadcasts = BroadcastRepository(db)
+    custom_buttons = CustomButtonRepository(db)
 
     app = (
         Application.builder()
         .token(config.bot_token)
         .defaults(Defaults(parse_mode=ParseMode.HTML, tzinfo=timezone.utc))
+        # More tolerant network settings for unstable mobile connections.
+        .connect_timeout(15.0)
+        .read_timeout(20.0)
+        .write_timeout(20.0)
+        .get_updates_connect_timeout(15.0)
+        .get_updates_read_timeout(30.0)
         .build()
     )
 
@@ -110,6 +127,7 @@ def build_application(config: Settings) -> Application:
             "events": events,
             "features": features,
             "broadcasts": broadcasts,
+            "custom_buttons": custom_buttons,
             "stats": StatsService(
                 users,
                 events,
@@ -136,12 +154,16 @@ def build_application(config: Settings) -> Application:
     app.add_handler(CommandHandler("settings", settings_command, filters=private))
     app.add_handler(CommandHandler("myid", myid_command, filters=private))
     app.add_handler(CommandHandler("admin", admin_command, filters=private))
+    app.add_handler(CommandHandler("buttons", custom_button_command, filters=private))
+    app.add_handler(CommandHandler("developer", developer_command, filters=private))
 
     # Inline keyboards.
     app.add_handler(CallbackQueryHandler(menu_callback, pattern=r"^menu:"))
     app.add_handler(CallbackQueryHandler(settings_callback, pattern=r"^(settings:|lang:)"))
     app.add_handler(CallbackQueryHandler(media_callback, pattern=r"^media:"))
     app.add_handler(CallbackQueryHandler(admin_callback, pattern=r"^admin:"))
+    app.add_handler(CallbackQueryHandler(custom_button_callback, pattern=r"^btn:"))
+    app.add_handler(CallbackQueryHandler(developer_callback, pattern=r"^dash:"))
 
     # Media and text.
     app.add_handler(MessageHandler(filters.PHOTO & private, photo_handler))

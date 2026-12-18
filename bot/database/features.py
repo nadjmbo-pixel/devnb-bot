@@ -13,6 +13,8 @@ DEFAULT_FEATURES: dict[str, tuple[str, bool]] = {
     "media_enabled": ("Photos and documents", True),
     "broadcasts_enabled": ("Admin broadcasts", True),
     "maintenance_mode": ("Only admins can use the bot", False),
+    "ai_enabled": ("AI assistant", True),
+    "opencode_enabled": ("OpenCode agent", True),
 }
 
 

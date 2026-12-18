@@ -39,7 +39,13 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     is_admin = config.is_admin(user.id if user else None)
 
     if data == cb.MENU_MAIN:
-        await show_panel(update, context, t(lang, "main_menu"), main_menu(lang, is_admin))
+        custom_buttons = await context.bot_data["custom_buttons"].all()
+        await show_panel(
+            update,
+            context,
+            t(lang, "main_menu"),
+            main_menu(lang, is_admin, custom_buttons),
+        )
     elif data == cb.MENU_CHAT:
         await show_panel(update, context, t(lang, "chat_info"), back_to_main(lang))
     elif data == cb.MENU_HELP:

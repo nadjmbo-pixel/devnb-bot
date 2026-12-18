@@ -61,3 +61,30 @@ def admin_delete_yes(tg_id: int) -> str:
 
 def admin_toggle(key: str) -> str:
     return f"admin:toggle:{key}"
+
+
+# ---------------------------------------------------------------------------
+# Developer dashboard
+# ---------------------------------------------------------------------------
+DASH_HOME = "dash:home"
+
+# ---------------------------------------------------------------------------
+# Custom buttons (shown in user main menu)
+# ---------------------------------------------------------------------------
+BTN_ADD = "btn:add"
+
+
+def btn_view(button_id: int) -> str:
+    return f"btn:view:{int(button_id)}"
+
+
+def btn_edit(button_id: int) -> str:
+    return f"btn:edit:{int(button_id)}"
+
+
+def btn_delete(button_id: int) -> str:
+    return f"btn:del:{int(button_id)}"
+
+
+def btn_view_option(option_id: int) -> str:
+    return f"btn:view_opt:{int(option_id)}"

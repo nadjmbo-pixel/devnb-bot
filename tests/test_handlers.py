@@ -38,25 +38,34 @@ class FakeFeatures:
         return self.enabled
 
 
+class FakeCustomButtons:
+    def __init__(self, rows=None) -> None:
+        self.rows = rows or []
+
+    async def all(self):
+        return self.rows
+
+
 def make_update(user_id: int, message: FakeMessage):
     user = SimpleNamespace(id=user_id, is_bot=False, first_name="Tester", username="tester")
     return SimpleNamespace(effective_user=user, effective_message=message, callback_query=None)
 
 
-def make_context(settings, *, features=None, user_data=None):
+def make_context(settings, *, features=None, user_data=None, custom_buttons=None):
     return SimpleNamespace(
         bot_data={
             "config": settings,
             "features": features or FakeFeatures(),
             "events": FakeEvents(),
             "users": FakeUsers(),
+            "custom_buttons": custom_buttons or FakeCustomButtons(),
         },
         user_data=user_data if user_data is not None else {"lang": "ar"},
         bot=None,
     )
 
 
-async def test_start_command_sends_menu(settings) -> None:
+async def test_start_command_sends_empty_menu(settings) -> None:
     message = FakeMessage()
     update = make_update(111, message)
     await start_command(update, make_context(settings))
@@ -65,36 +74,40 @@ async def test_start_command_sends_menu(settings) -> None:
     text, kwargs = message.replies[0]
     assert "أهلاً" in text
     keyboard = kwargs["reply_markup"].inline_keyboard
+    # No default buttons — menu is empty until the admin adds buttons.
     callbacks = [button.callback_data for row in keyboard for button in row]
-    assert "admin:home" in callbacks  # admin sees the admin button
+    assert callbacks == []
 
 
-async def test_start_command_hides_admin_button_for_users(settings) -> None:
+async def test_start_command_shows_custom_buttons(settings) -> None:
+    buttons = [{"id": 7, "label": "أفلام"}]
     message = FakeMessage()
     update = make_update(555, message)
-    await start_command(update, make_context(settings))
-
+    await start_command(
+        update, make_context(settings, custom_buttons=FakeCustomButtons(buttons))
+    )
     keyboard = message.replies[0][1]["reply_markup"].inline_keyboard
     callbacks = [button.callback_data for row in keyboard for button in row]
+    assert "btn:view:7" in callbacks
     assert "admin:home" not in callbacks
 
 
-async def test_text_message_echoes(settings) -> None:
+async def test_text_message_is_silent(settings) -> None:
     message = FakeMessage("مرحبا بالعالم")
     update = make_update(555, message)
     await text_message(update, make_context(settings))
 
-    assert message.replies
-    assert "مرحبا بالعالم" in message.replies[0][0]
+    # Normal messages produce no reply at all.
+    assert message.replies == []
 
 
-async def test_text_message_respects_disabled_chat(settings) -> None:
-    message = FakeMessage("hello")
+async def test_photo_handler_is_silent(settings) -> None:
+    message = FakeMessage()
     update = make_update(555, message)
-    await text_message(update, make_context(settings, features=FakeFeatures(enabled=False)))
+    await photo_handler(update, make_context(settings))
 
-    assert message.replies
-    assert "معطّلة" in message.replies[0][0]
+    # Photos produce no echo; nothing is shown until /start.
+    assert message.replies == []
 
 
 async def test_admin_broadcast_text_creates_preview(settings) -> None:
@@ -113,14 +126,3 @@ async def test_admin_broadcast_text_creates_preview(settings) -> None:
         for button in row
     ]
     assert "admin:broadcast:send" in callbacks
-
-
-async def test_photo_handler_saves_file_and_replies(settings) -> None:
-    message = FakeMessage()
-    update = make_update(555, message)
-    context = make_context(settings)
-    await photo_handler(update, context)
-
-    assert context.user_data["last_file"]["file_id"] == "photo-file-id"
-    assert message.replies
-    assert "الصورة" in message.replies[0][0]

@@ -28,8 +28,10 @@ if [ -f "$PID_FILE" ]; then
 fi
 
 echo "==> Starting bot..."
-nohup .venv/bin/python main.py >> "$STDOUT_LOG" 2>&1 &
+# Use setsid + nohup so the bot keeps running even after you close the app.
+setsid nohup .venv/bin/python main.py >> "$STDOUT_LOG" 2>&1 &
 NEW_PID=$!
+disown "$NEW_PID" 2>/dev/null || true
 echo "$NEW_PID" > "$PID_FILE"
 
 sleep 3

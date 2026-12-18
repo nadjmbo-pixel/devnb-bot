@@ -9,6 +9,7 @@ from telegram import Update
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
+from bot.handlers.custom_buttons import handle_button_input
 from bot.keyboards import back_to_main, file_actions
 from bot.keyboards import callbacks as cb
 from bot.keyboards.inline import broadcast_cancel_keyboard
@@ -44,6 +45,9 @@ async def _guard(update: Update, context: ContextTypes.DEFAULT_TYPE) -> tuple[bo
 
 
 async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Button wizard consumes photos first (file attachment steps).
+    if await handle_button_input(update, context):
+        return
     allowed, lang, _ = await _guard(update, context)
     if not allowed:
         return
@@ -53,16 +57,14 @@ async def photo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
 
     photo = message.photo[-1]
-    if context.user_data is not None:
-        context.user_data["last_file"] = {"kind": "photo", "file_id": photo.file_id, "name": "photo.jpg"}
-    await context.bot_data["events"].log("INFO", "media", f"Photo received ({photo.file_size} bytes)", user.id)
-    await message.reply_text(
-        t(lang, "photo_received", size=human_size(photo.file_size)),
-        reply_markup=file_actions(lang),
-    )
+    # Intentionally silent — no echo, no menu. Only /start shows the menu.
+    return
 
 
 async def document_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Button wizard consumes documents first (file attachment steps).
+    if await handle_button_input(update, context):
+        return
     allowed, lang, _ = await _guard(update, context)
     if not allowed:
         return
@@ -72,20 +74,8 @@ async def document_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         return
 
     document = message.document
-    name = truncate(document.file_name or "file", 100)
-    if context.user_data is not None:
-        context.user_data["last_file"] = {
-            "kind": "document",
-            "file_id": document.file_id,
-            "name": document.file_name or "file",
-        }
-    await context.bot_data["events"].log(
-        "INFO", "media", f"Document received: {name} ({document.file_size} bytes)", user.id
-    )
-    await message.reply_text(
-        t(lang, "document_received", name=escape(name), size=human_size(document.file_size)),
-        reply_markup=file_actions(lang),
-    )
+    # Intentionally silent — no echo, no menu. Only /start shows the menu.
+    return
 
 
 async def media_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

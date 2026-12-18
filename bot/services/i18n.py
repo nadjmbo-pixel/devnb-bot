@@ -24,7 +24,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "/help — هذه المساعدة\n"
             "/settings — الإعدادات\n"
             "/myid — عرض معرّفك في تيليغرام\n"
+            "/ai — محادثة الذكاء الاصطناعي\n"
+            "/models — اختيار مزود/نموذج AI\n"
+            "/status — حالة النظام\n"
+            "/cancel — الخروج من الوضع الحالي أو إلغاء مهمة\n"
             "/admin — لوحة الإدارة (للمالك فقط)\n\n"
+            "<b>أوامر المطور (للمالك):</b>\n"
+            "/code — وكيل OpenCode\n"
+            "/projects — إدارة المشاريع\n"
+            "/tasks — قائمة المهام\n\n"
             "<b>الوسائط:</b>\n"
             "أرسل نصًا أو صورة أو ملفًا وسيتعامل معها البوت.\n\n"
             "<b>الإدارة:</b>\n"
@@ -37,10 +45,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "بوت قاعدة احترافي قابل للتطوير عبر OpenCode.\n"
             "راجع README.md لإضافة ميزات جديدة بأمان."
         ),
-        "chat_info": (
-            "💬 أرسل لي أي رسالة نصية، أو صورة، أو ملفًا وسأرد عليك.\n\n"
-            "جرّب إرسال نص الآن."
-        ),
+        "chat_info": "💬 البوت صامت حاليًا. اضغط /start لعرض القائمة.",
         "myid_text": "🆔 معرّفك في تيليغرام: <code>{id}</code>",
         "myid_admin_hint": "👑 هذا المعرّف مسجّل كمدير للبوت.",
         "myid_owner_hint": (
@@ -60,7 +65,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         # ---------------------------------------------------------- settings
         "settings_title": (
             "⚙️ <b>الإعدادات</b>\n\n"
-            "🌐 اللغة: {lang}\n"
+            "🌐 اللغة: {language}\n"
             "🔔 الإشعارات: {notif}"
         ),
         "choose_language": "🌐 اختر اللغة:",
@@ -81,6 +86,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "file_sent": "✅ تم إرسال الملف.",
         "media_disabled": "📵 استقبال الوسائط معطّل حاليًا. جرّب لاحقًا.",
+        # --------------------------------------------------- featured file
+        "btn_featured_file": "📎 الملف المرفق",
+        "file_set_prompt": "أرسل الآن صورة أو مستندًا ليتم حفظه كملف مرفق يُعرض للمستخدمين.",
+        "file_set_done": "✅ تم حفظ الملف <b>{name}</b> كملف مرفق.",
+        "file_send_document": "الرجاء إرسال صورة أو مستند فقط.",
+        "file_removed": "🗑 تم إزالة الملف المرفق.",
+        "file_not_set": "لا يوجد ملف مرفق بعد.",
         # ----------------------------------------------------------- status
         "banned": "⛔ تم حظرك من استخدام هذا البوت.",
         "maintenance": "🛠 البوت في وضع الصيانة حاليًا. يرجى المحاولة لاحقًا.",
@@ -88,6 +100,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "error_generic": "⚠️ حدث خطأ غير متوقع. تم تسجيله وسيتم مراجعته.",
         "admin_denied": "⛔ هذا الأمر متاح لمدير البوت فقط.",
         "admin_denied_short": "غير مصرّح.",
+        # --------------------------------------------------- custom buttons
+        "btn_list_title": "🔘 الأزرار المخصصة ({count} زر)\n\nاختر زرًا لعرض محتواه، أو أضف زرًا جديدًا.",
+        "btn_add_new": "➕ إضافة زر جديد",
+        "btn_add_label_prompt": "أرسل نص الزر الذي سيظهر للمستخدمين:",
+        "btn_add_text_prompt": "أرسل الآن نص الرد الذي سيظهر عند الضغط على الزر:",
+        "btn_added": "✅ تم إضافة الزر بنجاح.",
+        "btn_edit_label_prompt": "أرسل النص الجديد للزر:",
+        "btn_updated": "✅ تم تحديث الزر بنجاح.",
+        "btn_removed": "🗑 تم حذف الزر.",
+        "btn_not_found": "الزر غير موجود.",
+        "btn_invalid_id": "معرف الزر غير صالح.",
+        "btn_empty_label": "نص الزر لا يمكن أن يكون فارغًا.",
+        "btn_back_dev": "🔙 لوحة المطور",
         # ------------------------------------------------------------ admin
         "admin_title": "🛠 <b>لوحة الإدارة</b>\n\nاختر قسمًا:",
         "admin_stats_title": (
@@ -207,6 +232,262 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "btn_send_back": "📤 أعد إرساله إليّ",
         "btn_next": "التالي ▶️",
         "btn_prev": "◀️ السابق",
+        # ------------------------------------------------- phase 2: buttons
+        "btn_ai": "🤖 محادثة AI",
+        "btn_developer": "🧑‍💻 لوحة المطور",
+        "btn_custom_buttons": "🔘 الأزرار المخصصة",
+        "btn_opencode": "🛠 OpenCode",
+        "btn_projects": "📁 المشاريع",
+        "btn_tasks": "📋 المهام",
+        "btn_models": "🧠 النماذج",
+        "btn_status": "📊 الحالة",
+        "btn_new_chat": "🆕 محادثة جديدة",
+        "btn_provider": "🔌 المزود",
+        "btn_model": "🧠 النموذج",
+        "btn_exit": "🚪 خروج",
+        "btn_add_project": "➕ إضافة مشروع",
+        "btn_use_project": "✅ استخدم هذا المشروع",
+        "btn_active_project": "✅ المشروع النشط",
+        "btn_remove": "🗑 إزالة",
+        "btn_run": "▶️ تنفيذ",
+        "btn_cancel_task": "🛑 إلغاء المهمة",
+        "btn_retry": "🔁 إعادة المحاولة",
+        "btn_refresh": "🔄 تحديث",
+        "btn_confirm": "✅ تأكيد",
+        "btn_deny": "✖️ إلغاء",
+        "btn_back_dev": "🔙 لوحة المطور",
+        # ------------------------------------------------- custom buttons builder
+        "btn_custom_buttons": "🔘 الأزرار المخصصة",
+        "draft_empty": "المسودة فارغة. أضف أزرارًا أولًا.",
+        "draft_title": "📋 مسودة الأزرار ({count} زر):",
+        "draft_add_button": "➕ إضافة زر",
+        "draft_add_option": "➕ إضافة خيار",
+        "draft_select_option": "اختر الزر لإضافة خيار له",
+        "draft_confirm": "✅ تأكيد ونشر",
+        "draft_cancel": "🗑 إلغاء المسودة",
+        "draft_start_new": "ابدأ مسودة جديدة",
+        "draft_no_buttons": "لا توجد أزرار في المسودة.",
+        "draft_not_found": "العنصر غير موجود.",
+        "draft_choose_button": "اختر الزر الذي تريد إضافة خيار له:",
+        "draft_add_label_prompt": "أرسل اسم الزر الذي سيظهر للمستخدمين:",
+        "draft_edit_label_prompt": "أرسل الاسم الجديد للزر:",
+        "draft_add_text_prompt": "أرسل نص الرد الذي سيظهر عند الضغط على الزر:",
+        "draft_send_file_prompt": "أرسل صورة أو ملفًا لإرفاقه (أو أرسل أي نص لتخطي):",
+        "draft_file_saved": "✅ تم حفظ الملف.",
+        "draft_add_option_label_prompt": "أرسل اسم الخيار:",
+        "draft_add_option_text_prompt": "أرسل نص الرد للخيار:",
+        "draft_file_attached": "مرفق ملف مع هذا الزر.",
+        "draft_options_list": "الخيارات الفرعية:",
+        "draft_options_title": "الخيارات الفرعية",
+        "draft_edit_text": "✏️ تعديل النص",
+        "draft_edit_file": "📎 تعديل الملف",
+        "draft_delete_option": "🗑 حذف الخيار",
+        "draft_button_updated": "✅ تم تحديث الزر.",
+        "draft_option_added": "✅ تم إضافة الخيار.",
+        "draft_option_updated": "✅ تم تحديث الخيار.",
+        "draft_button_removed": "🗑 تم حذف الزر.",
+        "draft_label_updated": "✅ تم تحديث اسم الزر.",
+        "draft_empty_label": "الاسم لا يمكن أن يكون فارغًا.",
+        "live_buttons_title": "📁 الأزرار المنشورة ({count} زر)",
+        "draft_confirmed": "✅ تم نشر الأزرار وأصبحت ظاهرة للمستخدمين.",
+        "draft_cancelled": "🗑 تم إلغاء المسودة.",
+        "draft_edit_text_prompt": "أرسل النص الجديد:",
+        "draft_edit_option_text_prompt": "أرسل النص الجديد للخيار:",
+        "draft_file_skipped": "تم التخطي بدون ملف.",
+        "draft_need_text": "أرسل نصًا أولًا.",
+        "draft_option_removed": "🗑 تم حذف الخيار.",
+        "draft_published": "📁 الأزرار المنشورة",
+        "btn_back_ai": "🔙 لوحة AI",
+        "btn_back_projects": "🔙 المشاريع",
+        "btn_back_tasks": "🔙 المهام",
+        "btn_all": "الكل",
+        "btn_view_task": "📋 تفاصيل المهمة",
+        "btn_open_project": "📁 المشروع",
+        "btn_send_task": "🚀 إرسال المهمة",
+        # ------------------------------------------------- phase 2: dashboard
+        "dash_title": (
+            "🧑‍💻 <b>لوحة المطور</b>\n\n"
+            "الذكاء الاصطناعي وOpenCode والمشاريع والمهام في مكان واحد."
+        ),
+        "dash_opencode_line": "OpenCode: {state}",
+        "dash_active_project": "المشروع النشط: <b>{name}</b>",
+        "dash_no_project": "لا يوجد مشروع نشط. أضف مشروعًا من قسم المشاريع.",
+        # ------------------------------------------------------- phase 2: AI
+        "ai_title": (
+            "🤖 <b>محادثة AI</b>\n\n"
+            "المزود: <b>{provider}</b>\n"
+            "النموذج: <code>{model}</code>\n"
+            "رسائل السياق: {history}\n\n"
+            "أرسل رسالتك الآن، أو اضغط /cancel للخروج."
+        ),
+        "ai_not_configured": (
+            "⚠️ لا يوجد مزود ذكاء اصطناعي مُهيّأ بعد.\n\n"
+            "أضف أحد المفاتيح التالية إلى <code>.env</code> ثم أعد التشغيل:\n"
+            "<code>OPENAI_API_KEY</code>\n"
+            "<code>ANTHROPIC_API_KEY</code>\n"
+            "<code>GOOGLE_API_KEY</code>\n\n"
+            "أو أضف مزودًا متوافقًا مع OpenAI عبر <code>AI_COMPATIBLE_PROVIDERS</code>."
+        ),
+        "ai_enter_message": "✍️ أرسل رسالتك الآن. /cancel للخروج.",
+        "ai_thinking": "⏳ أفكر...",
+        "ai_reply_header": "🤖 {provider} · {model}\n\n{text}",
+        "ai_error_not_configured": "⚠️ الذكاء الاصطناعي غير مُهيّأ. أضف مفتاح API إلى .env.",
+        "ai_disabled": "المساعد الذكي معطّل من الإدارة.",
+        "ai_error_auth": "🔑 المزود رفض مفتاح API. تحقق من المفتاح في .env.",
+        "ai_error_rate": "⏳ تم بلوغ حد الطلبات. حاول بعد قليل.",
+        "ai_error_network": "🌐 تعذّر الوصول إلى مزود الذكاء الاصطناعي. تحقق من الاتصال.",
+        "ai_error_timeout": "⌛ استغرق المزود وقتًا طويلًا. حاول مرة أخرى.",
+        "ai_error_generic": "❌ خطأ في الذكاء الاصطناعي: {error}",
+        "ai_cleared": "🧹 تم مسح المحادثة.",
+        "ai_providers_title": (
+            "🔌 <b>مزودو الذكاء الاصطناعي</b>\n\n"
+            "اختر مزودًا. المزودون المقفلون 🔒 يحتاجون مفتاح API في .env."
+        ),
+        "ai_provider_saved": "✅ المزود: {provider}",
+        "ai_provider_unconfigured": "⚠️ {provider} لا يملك مفتاح API في .env.",
+        "ai_models_title": (
+            "🧠 <b>نماذج {provider}</b>\n\n"
+            "الحالي: <code>{current}</code>"
+        ),
+        "ai_model_saved": "✅ النموذج: {model}",
+        "ai_model_usage": "لاستخدام نموذج مخصص: /models provider model",
+        "ai_history_line": "السياق: {count} رسالة",
+        "ai_file_added": "📎 أُضيف محتوى الملف: {name} ({chars} حرفًا)",
+        "ai_file_unsupported": "⚠️ نوع هذا الملف غير مدعوم في محادثة AI.",
+        "ai_file_too_large": "⚠️ الملف كبير جدًا (الحد {size}).",
+        "ai_vision_unsupported": "🖼️ تحليل الصور غير مفعّل حاليًا. أرسل نصًا أو ملفًا نصيًا.",
+        # ------------------------------------------------- phase 2: OpenCode
+        "oc_title": (
+            "🛠 <b>وكيل OpenCode</b>\n\n"
+            "المشروع: <b>{project}</b>\n"
+            "المسار: <code>{path}</code>\n\n"
+            "أرسل المهمة كرسالة عادية، أو استخدم /code ثم نص المهمة."
+        ),
+        "oc_no_project": "📁 لا يوجد مشروع نشط. افتح المشاريع واختر مشروعًا أولًا.",
+        "oc_disabled": "🛠 وكيل OpenCode معطّل من الإدارة.",
+        "oc_enter_task": "✍️ أرسل المهمة الآن. سأضعها في القائمة وأرسل التقدم هنا. /cancel للإيقاف.",
+        "oc_task_queued": "📥 المهمة #{id} في القائمة للمشروع <b>{project}</b>.",
+        "oc_task_started": "▶️ بدأت المهمة #{id} على <b>{project}</b>.",
+        "oc_task_progress": (
+            "⏳ المهمة #{id} · {elapsed} ثانية\n"
+            "المشروع: {project}\n"
+            "الأدوات: {tools}"
+        ),
+        "oc_task_done": "✅ انتهت المهمة #{id} في {duration} ثانية.\n\n{result}",
+        "oc_task_failed": "❌ فشلت المهمة #{id}.\n\n{error}",
+        "oc_task_cancelled": "🛑 أُلغيت المهمة #{id}.",
+        "oc_task_retry": "🔁 فشلت المهمة #{id}، إعادة المحاولة ({attempt}/{max})...",
+        "oc_cancelled": "🛑 تم الإلغاء.",
+        "cancel_nothing": "لا يوجد شيء لإلغاؤه.",
+        "cancel_done": "✅ خرجت من الوضع الحالي.",
+        "oc_unavailable": "⚠️ OpenCode غير متاح. تحقق من OPENCODE_URL في .env.",
+        "oc_auth_error": "🔑 OpenCode رفض بيانات الدخول. تحقق من OPENCODE_USERNAME/PASSWORD.",
+        "oc_timeout": "⌛ انتهت مهلة المهمة.",
+        "oc_empty": "⚠️ انتهى الوكيل دون رد نصي.",
+        "oc_path_error": "⚠️ مسار المشروع غير مسموح أو غير موجود.",
+        # ------------------------------------------------- phase 2: projects
+        "proj_title": "📁 <b>المشاريع</b>\n\n{count} مشروعًا مسجلًا. النشط: {active}",
+        "proj_empty": "📁 لا توجد مشاريع بعد. اضغط «إضافة مشروع».",
+        "proj_line": "{icon} <b>{name}</b> — <code>{path}</code>",
+        "proj_add_prompt": (
+            "📁 أرسل المسار الكامل لمجلد المشروع.\n\n"
+            "المسارات المسموحة:\n{roots}\n\n"
+            "مثال: <code>/root/projects/my_app</code>\n"
+            "/cancel للإيقاف."
+        ),
+        "proj_added": "✅ أُضيف المشروع <b>{name}</b> وتم اختياره.",
+        "proj_invalid": "⚠️ مسار غير صالح: {reason}",
+        "proj_reason_outside": "خارج المسارات المسموحة",
+        "proj_reason_missing": "المجلد غير موجود",
+        "proj_reason_not_dir": "ليس مجلدًا",
+        "proj_reason_sensitive": "هذا المجلد محمي",
+        "proj_reason_absolute": "يجب أن يكون المسار مطلقًا",
+        "proj_reason_root": "اختر مجلدًا داخل الجذر المسموح، لا الجذر نفسه",
+        "proj_reason_duplicate": "هذا المشروع مسجل مسبقًا",
+        "proj_reason_name": "اسم المشروع غير صالح",
+        "proj_not_found": "المشروع غير موجود.",
+        "proj_details": (
+            "📁 <b>{name}</b>\n"
+            "المسار: <code>{path}</code>\n"
+            "Git: {git}\n"
+            "آخر تعديل: {commit}\n"
+            "التغييرات: {changes}\n"
+            "نشط: {active}\n"
+            "جلسة OpenCode: <code>{session}</code>"
+        ),
+        "proj_active_set": "✅ المشروع النشط: {name}",
+        "proj_removed": "🗑 أُزيل المشروع <b>{name}</b> من القائمة. لم تُحذف أي ملفات.",
+        "proj_delete_confirm": "⚠️ إزالة <b>{name}</b> من القائمة؟ لن تُحذف الملفات من القرص.",
+        "proj_no_git": "ليس مستودع Git",
+        "proj_git_yes": "نعم",
+        "proj_git_changes": "{count} ملفًا متغيرًا",
+        "proj_add_usage": "الاستخدام: /projects add <name> <path>",
+        # ---------------------------------------------------- phase 2: tasks
+        "tasks_title": "📋 <b>المهام</b>\n\n{counts}\n\nالفلتر: {filter}",
+        "tasks_empty": "لا توجد مهام في هذا الفلتر.",
+        "tasks_line": "{icon} #{id} · {project} · {status} · {date}",
+        "tasks_view": (
+            "📋 <b>المهمة #{id}</b>\n"
+            "المشروع: {project}\n"
+            "الحالة: {status}\n"
+            "المحاولات: {attempts}/{max}\n"
+            "أُنشئت: {created}\n\n"
+            "<b>المطلوب:</b>\n{prompt}\n\n"
+            "<b>النتيجة:</b>\n{result}"
+        ),
+        "tasks_result_empty": "—",
+        "tasks_error_line": "\n\n<b>الخطأ:</b>\n{error}",
+        "tasks_not_found": "المهمة غير موجودة.",
+        "tasks_cancelled": "🛑 أُلغيت المهمة #{id}.",
+        "tasks_retried": "🔁 أُعيدت المهمة #{id} إلى القائمة.",
+        "tasks_cannot_cancel": "لا يمكن إلغاء هذه المهمة.",
+        "tasks_cannot_retry": "لا يمكن إعادة هذه المهمة.",
+        "task_status_queued": "في الانتظار",
+        "task_status_running": "قيد التنفيذ",
+        "task_status_completed": "مكتملة",
+        "task_status_failed": "فاشلة",
+        "task_status_cancelled": "ملغاة",
+        "tasks_counts": "انتظار: {queued} · تنفيذ: {running} · مكتملة: {completed} · فاشلة: {failed}",
+        # --------------------------------------------------- phase 2: models
+        "models_title": (
+            "🧠 <b>النماذج</b>\n\n"
+            "مزود AI: <b>{provider}</b>\n"
+            "نموذج AI: <code>{model}</code>\n\n"
+            "المزودون المهيأون: {configured}\n"
+            "نماذج OpenCode: {oc_count}"
+        ),
+        "models_usage": "لتحديد نموذج مخصص: /models <provider> <model>",
+        "models_provider_saved": "✅ المزود: {provider}",
+        "models_unknown": "مزود غير معروف: {name}",
+        "models_no_oc": "OpenCode غير متاح.",
+        "models_configured_line": "{count} مزودًا",
+        "models_not_configured": "لا يوجد مزود مهيأ",
+        # --------------------------------------------------- phase 2: status
+        "status_title": (
+            "📊 <b>حالة النظام</b>\n\n"
+            "الإصدار: {version}\n"
+            "مدة التشغيل: {uptime}\n"
+            "المستخدمون: {users}\n"
+            "قاعدة البيانات: {db_size}\n"
+            "المهام: {tasks}\n"
+            "الذكاء الاصطناعي: {ai}\n"
+            "OpenCode: {opencode}\n"
+            "المسارات المسموحة: {roots}"
+        ),
+        "status_public_title": (
+            "📊 <b>حالة النظام</b>\n\n"
+            "الإصدار: {version}\n"
+            "مدة التشغيل: {uptime}\n"
+            "الذكاء الاصطناعي: {ai}"
+        ),
+        "status_ai_ready": "{count} مزودًا مهيأ",
+        "status_ai_none": "غير مهيأ",
+        "status_oc_ready": "متاح · v{version} · {models} نموذجًا",
+        "status_oc_down": "غير متاح",
+        "status_oc_disabled": "معطّل",
+        # --------------------------------------------------- phase 2: features
+        "feature_ai_enabled": "المساعد الذكي",
+        "feature_opencode_enabled": "وكيل OpenCode",
     },
     "en": {
         # ---------------------------------------------------------- general
@@ -224,7 +505,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "/help — this help\n"
             "/settings — settings\n"
             "/myid — show your Telegram ID\n"
+            "/ai — AI assistant chat\n"
+            "/models — choose the AI provider and model\n"
+            "/status — system status\n"
+            "/cancel — leave the current mode or cancel a task\n"
             "/admin — admin panel (owner only)\n\n"
+            "<b>Developer commands (owner):</b>\n"
+            "/code — OpenCode agent\n"
+            "/projects — project registry\n"
+            "/tasks — task queue\n\n"
             "<b>Media:</b>\n"
             "Send text, a photo or a document and the bot will handle it.\n\n"
             "<b>Administration:</b>\n"
@@ -237,10 +526,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "A professional bot base built to grow with OpenCode.\n"
             "See README.md to add new features safely."
         ),
-        "chat_info": (
-            "💬 Send me any text message, photo or document and I will reply.\n\n"
-            "Try sending some text now."
-        ),
+        "chat_info": "💬 The bot is currently silent. Press /start to see the menu.",
         "myid_text": "🆔 Your Telegram ID: <code>{id}</code>",
         "myid_admin_hint": "👑 This ID is registered as a bot administrator.",
         "myid_owner_hint": (
@@ -260,7 +546,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         # ---------------------------------------------------------- settings
         "settings_title": (
             "⚙️ <b>Settings</b>\n\n"
-            "🌐 Language: {lang}\n"
+            "🌐 Language: {language}\n"
             "🔔 Notifications: {notif}"
         ),
         "choose_language": "🌐 Choose a language:",
@@ -281,6 +567,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "file_sent": "✅ File sent.",
         "media_disabled": "📵 Media handling is disabled right now. Try again later.",
+        # --------------------------------------------------- featured file
+        "btn_featured_file": "📎 Featured file",
+        "file_set_prompt": "Send a photo or document now to save it as the featured file shown to users.",
+        "file_set_done": "✅ File <b>{name}</b> saved as the featured file.",
+        "file_send_document": "Please send only a photo or a document.",
+        "file_removed": "🗑 Featured file removed.",
+        "file_not_set": "No featured file set yet.",
         # ----------------------------------------------------------- status
         "banned": "⛔ You have been banned from using this bot.",
         "maintenance": "🛠 The bot is in maintenance mode. Please try again later.",
@@ -288,6 +581,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "error_generic": "⚠️ An unexpected error occurred. It was logged for review.",
         "admin_denied": "⛔ This command is available to the bot administrator only.",
         "admin_denied_short": "Not authorised.",
+        # --------------------------------------------------- custom buttons
+        "btn_list_title": "🔘 Custom buttons ({count} buttons)\n\nPress a button to view its content, or add a new one.",
+        "btn_add_new": "➕ Add new button",
+        "btn_add_label_prompt": "Send the button label that will be shown to users:",
+        "btn_add_text_prompt": "Send now the reply text that will appear when the button is pressed:",
+        "btn_added": "✅ Button added successfully.",
+        "btn_edit_label_prompt": "Send the new button text:",
+        "btn_updated": "✅ Button updated successfully.",
+        "btn_removed": "🗑 Button removed.",
+        "btn_not_found": "Button not found.",
+        "btn_invalid_id": "Invalid button ID.",
+        "btn_empty_label": "Button label cannot be empty.",
+        "btn_back_dev": "🔙 Developer panel",
         # ------------------------------------------------------------ admin
         "admin_title": "🛠 <b>Admin panel</b>\n\nChoose a section:",
         "admin_stats_title": (
@@ -407,6 +713,263 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "btn_send_back": "📤 Send it back to me",
         "btn_next": "Next ▶️",
         "btn_prev": "◀️ Previous",
+        # ------------------------------------------------- phase 2: buttons
+        "btn_ai": "🤖 AI Chat",
+        "btn_developer": "🧑‍💻 Developer",
+        "btn_custom_buttons": "🔘 Custom buttons",
+        "btn_opencode": "🛠 OpenCode",
+        "btn_projects": "📁 Projects",
+        "btn_tasks": "📋 Tasks",
+        "btn_models": "🧠 Models",
+        "btn_status": "📊 Status",
+        "btn_new_chat": "🆕 New chat",
+        "btn_provider": "🔌 Provider",
+        "btn_model": "🧠 Model",
+        "btn_exit": "🚪 Exit",
+        "btn_add_project": "➕ Add project",
+        "btn_use_project": "✅ Use this project",
+        "btn_active_project": "✅ Active project",
+        "btn_remove": "🗑 Remove",
+        "btn_run": "▶️ Run",
+        "btn_cancel_task": "🛑 Cancel task",
+        "btn_retry": "🔁 Retry",
+        "btn_refresh": "🔄 Refresh",
+        "btn_confirm": "✅ Confirm",
+        "btn_deny": "✖️ Cancel",
+        "btn_back_dev": "🔙 Developer panel",
+        # ------------------------------------------------- custom buttons builder
+        "btn_custom_buttons": "🔘 Custom buttons",
+        "draft_empty": "The draft is empty. Add buttons first.",
+        "draft_title": "📋 Button draft ({count} buttons):",
+        "draft_add_button": "➕ Add button",
+        "draft_add_option": "➕ Add option",
+        "draft_select_option": "Choose the button to add an option to",
+        "draft_confirm": "✅ Confirm and publish",
+        "draft_cancel": "🗑 Cancel draft",
+        "draft_start_new": "Start new draft",
+        "draft_no_buttons": "No buttons in the draft.",
+        "draft_not_found": "Item not found.",
+        "draft_choose_button": "Choose the button to add an option to:",
+        "draft_add_label_prompt": "Send the button label that will be shown to users:",
+        "draft_edit_label_prompt": "Send the new button name:",
+        "draft_add_text_prompt": "Send the reply text shown when the button is pressed:",
+        "draft_send_file_prompt": "Send a photo or document to attach (or send any text to skip):",
+        "draft_file_saved": "✅ File saved.",
+        "draft_add_option_label_prompt": "Send the option name:",
+        "draft_add_option_text_prompt": "Send the reply text for the option:",
+        "draft_file_attached": "A file is attached to this button.",
+        "draft_options_list": "Sub-options:",
+        "draft_options_title": "Sub-options",
+        "draft_edit_text": "✏️ Edit text",
+        "draft_edit_file": "📎 Edit file",
+        "draft_delete_option": "🗑 Delete option",
+        "draft_button_updated": "✅ Button updated.",
+        "draft_option_added": "✅ Option added.",
+        "draft_option_updated": "✅ Option updated.",
+        "draft_button_removed": "🗑 Button removed.",
+        "draft_label_updated": "✅ Button name updated.",
+        "draft_empty_label": "Name cannot be empty.",
+        "live_buttons_title": "📁 Published buttons ({count} buttons)",
+        "draft_confirmed": "✅ Buttons published and visible to users.",
+        "draft_cancelled": "🗑 Draft cancelled.",
+        "draft_edit_text_prompt": "Send the new text:",
+        "draft_edit_option_text_prompt": "Send the new option text:",
+        "draft_file_skipped": "Skipped without a file.",
+        "draft_need_text": "Please send text first.",
+        "draft_option_removed": "🗑 Option removed.",
+        "draft_published": "📁 Published buttons",
+        "btn_back_ai": "🔙 AI panel",
+        "btn_back_projects": "🔙 Projects",
+        "btn_back_tasks": "🔙 Tasks",
+        "btn_all": "All",
+        "btn_view_task": "📋 Task details",
+        "btn_open_project": "📁 Project",
+        "btn_send_task": "🚀 Send task",
+        # ------------------------------------------------- phase 2: dashboard
+        "dash_title": (
+            "🧑‍💻 <b>Developer dashboard</b>\n\n"
+            "AI, OpenCode, projects and tasks in one place."
+        ),
+        "dash_opencode_line": "OpenCode: {state}",
+        "dash_active_project": "Active project: <b>{name}</b>",
+        "dash_no_project": "No active project. Add one from Projects.",
+        # ------------------------------------------------------- phase 2: AI
+        "ai_title": (
+            "🤖 <b>AI Chat</b>\n\n"
+            "Provider: <b>{provider}</b>\n"
+            "Model: <code>{model}</code>\n"
+            "Context messages: {history}\n\n"
+            "Send your message now, or press /cancel to exit."
+        ),
+        "ai_not_configured": (
+            "⚠️ No AI provider is configured yet.\n\n"
+            "Add one of these keys to <code>.env</code> and restart:\n"
+            "<code>OPENAI_API_KEY</code>\n"
+            "<code>ANTHROPIC_API_KEY</code>\n"
+            "<code>GOOGLE_API_KEY</code>\n\n"
+            "Or define an OpenAI-compatible provider with "
+            "<code>AI_COMPATIBLE_PROVIDERS</code>."
+        ),
+        "ai_enter_message": "✍️ Send your message now. /cancel to exit.",
+        "ai_thinking": "⏳ Thinking...",
+        "ai_reply_header": "🤖 {provider} · {model}\n\n{text}",
+        "ai_error_not_configured": "⚠️ AI is not configured. Add an API key to .env.",
+        "ai_disabled": "AI assistant is disabled by admin.",
+        "ai_error_auth": "🔑 The provider rejected the API key. Check the key in .env.",
+        "ai_error_rate": "⏳ Rate limit reached. Try again in a moment.",
+        "ai_error_network": "🌐 Could not reach the AI provider. Check the connection.",
+        "ai_error_timeout": "⌛ The AI provider took too long. Try again.",
+        "ai_error_generic": "❌ AI error: {error}",
+        "ai_cleared": "🧹 Conversation cleared.",
+        "ai_providers_title": (
+            "🔌 <b>AI providers</b>\n\n"
+            "Choose a provider. Locked providers 🔒 need an API key in .env."
+        ),
+        "ai_provider_saved": "✅ Provider: {provider}",
+        "ai_provider_unconfigured": "⚠️ {provider} has no API key in .env.",
+        "ai_models_title": (
+            "🧠 <b>{provider} models</b>\n\n"
+            "Current: <code>{current}</code>"
+        ),
+        "ai_model_saved": "✅ Model: {model}",
+        "ai_model_usage": "To use a custom model: /models provider model",
+        "ai_history_line": "Context: {count} messages",
+        "ai_file_added": "📎 Added file content: {name} ({chars} chars)",
+        "ai_file_unsupported": "⚠️ This file type is not supported by AI chat.",
+        "ai_file_too_large": "⚠️ The file is too large (limit {size}).",
+        "ai_vision_unsupported": "🖼️ Image analysis is not enabled yet. Send text or a text file.",
+        # ------------------------------------------------- phase 2: OpenCode
+        "oc_title": (
+            "🛠 <b>OpenCode Agent</b>\n\n"
+            "Project: <b>{project}</b>\n"
+            "Path: <code>{path}</code>\n\n"
+            "Send the task as a normal message, or use /code followed by the task."
+        ),
+        "oc_no_project": "📁 No active project. Open Projects and choose one first.",
+        "oc_disabled": "🛠 The OpenCode agent is disabled by the admin.",
+        "oc_enter_task": "✍️ Send the task now. I will queue it and report progress here. /cancel to stop.",
+        "oc_task_queued": "📥 Task #{id} queued for <b>{project}</b>.",
+        "oc_task_started": "▶️ Task #{id} started on <b>{project}</b>.",
+        "oc_task_progress": (
+            "⏳ Task #{id} · {elapsed}s\n"
+            "Project: {project}\n"
+            "Tools: {tools}"
+        ),
+        "oc_task_done": "✅ Task #{id} finished in {duration}s.\n\n{result}",
+        "oc_task_failed": "❌ Task #{id} failed.\n\n{error}",
+        "oc_task_cancelled": "🛑 Task #{id} cancelled.",
+        "oc_task_retry": "🔁 Task #{id} failed, retrying ({attempt}/{max})...",
+        "oc_cancelled": "🛑 Cancelled.",
+        "cancel_nothing": "Nothing to cancel.",
+        "cancel_done": "✅ Left the current mode.",
+        "oc_unavailable": "⚠️ OpenCode is not reachable. Check OPENCODE_URL in .env.",
+        "oc_auth_error": "🔑 OpenCode rejected the credentials. Check OPENCODE_USERNAME/PASSWORD.",
+        "oc_timeout": "⌛ The task timed out.",
+        "oc_empty": "⚠️ The agent finished without a text reply.",
+        "oc_path_error": "⚠️ The project path is not allowed or missing.",
+        # ------------------------------------------------- phase 2: projects
+        "proj_title": "📁 <b>Projects</b>\n\n{count} registered. Active: {active}",
+        "proj_empty": "📁 No projects yet. Press Add project.",
+        "proj_line": "{icon} <b>{name}</b> — <code>{path}</code>",
+        "proj_add_prompt": (
+            "📁 Send the absolute path of the project folder.\n\n"
+            "Allowed roots:\n{roots}\n\n"
+            "Example: <code>/root/projects/my_app</code>\n"
+            "/cancel to stop."
+        ),
+        "proj_added": "✅ Project <b>{name}</b> added and selected.",
+        "proj_invalid": "⚠️ Invalid path: {reason}",
+        "proj_reason_outside": "outside the allowed roots",
+        "proj_reason_missing": "the folder does not exist",
+        "proj_reason_not_dir": "it is not a folder",
+        "proj_reason_sensitive": "this folder is protected",
+        "proj_reason_absolute": "the path must be absolute",
+        "proj_reason_root": "choose a folder inside the allowed root, not the root itself",
+        "proj_reason_duplicate": "this project is already registered",
+        "proj_reason_name": "invalid project name",
+        "proj_not_found": "Project not found.",
+        "proj_details": (
+            "📁 <b>{name}</b>\n"
+            "Path: <code>{path}</code>\n"
+            "Git: {git}\n"
+            "Last commit: {commit}\n"
+            "Changes: {changes}\n"
+            "Active: {active}\n"
+            "OpenCode session: <code>{session}</code>"
+        ),
+        "proj_active_set": "✅ Active project: {name}",
+        "proj_removed": "🗑 Project <b>{name}</b> removed from the list. Files were not touched.",
+        "proj_delete_confirm": "⚠️ Remove <b>{name}</b> from the list? Files on disk will not be deleted.",
+        "proj_no_git": "not a git repository",
+        "proj_git_yes": "yes",
+        "proj_git_changes": "{count} changed files",
+        "proj_add_usage": "Usage: /projects add <name> <path>",
+        # ---------------------------------------------------- phase 2: tasks
+        "tasks_title": "📋 <b>Tasks</b>\n\n{counts}\n\nFilter: {filter}",
+        "tasks_empty": "No tasks in this filter.",
+        "tasks_line": "{icon} #{id} · {project} · {status} · {date}",
+        "tasks_view": (
+            "📋 <b>Task #{id}</b>\n"
+            "Project: {project}\n"
+            "Status: {status}\n"
+            "Attempts: {attempts}/{max}\n"
+            "Created: {created}\n\n"
+            "<b>Prompt:</b>\n{prompt}\n\n"
+            "<b>Result:</b>\n{result}"
+        ),
+        "tasks_result_empty": "—",
+        "tasks_error_line": "\n\n<b>Error:</b>\n{error}",
+        "tasks_not_found": "Task not found.",
+        "tasks_cancelled": "🛑 Task #{id} cancelled.",
+        "tasks_retried": "🔁 Task #{id} queued again.",
+        "tasks_cannot_cancel": "This task cannot be cancelled.",
+        "tasks_cannot_retry": "This task cannot be retried.",
+        "task_status_queued": "Queued",
+        "task_status_running": "Running",
+        "task_status_completed": "Completed",
+        "task_status_failed": "Failed",
+        "task_status_cancelled": "Cancelled",
+        "tasks_counts": "Queued: {queued} · Running: {running} · Done: {completed} · Failed: {failed}",
+        # --------------------------------------------------- phase 2: models
+        "models_title": (
+            "🧠 <b>Models</b>\n\n"
+            "AI provider: <b>{provider}</b>\n"
+            "AI model: <code>{model}</code>\n\n"
+            "Configured providers: {configured}\n"
+            "OpenCode models: {oc_count}"
+        ),
+        "models_usage": "To set a custom model: /models <provider> <model>",
+        "models_provider_saved": "✅ Provider: {provider}",
+        "models_unknown": "Unknown provider: {name}",
+        "models_no_oc": "OpenCode is not reachable.",
+        "models_configured_line": "{count} providers",
+        "models_not_configured": "no configured provider",
+        # --------------------------------------------------- phase 2: status
+        "status_title": (
+            "📊 <b>System status</b>\n\n"
+            "Version: {version}\n"
+            "Uptime: {uptime}\n"
+            "Users: {users}\n"
+            "Database: {db_size}\n"
+            "Tasks: {tasks}\n"
+            "AI: {ai}\n"
+            "OpenCode: {opencode}\n"
+            "Allowed roots: {roots}"
+        ),
+        "status_public_title": (
+            "📊 <b>System status</b>\n\n"
+            "Version: {version}\n"
+            "Uptime: {uptime}\n"
+            "AI: {ai}"
+        ),
+        "status_ai_ready": "{count} providers configured",
+        "status_ai_none": "not configured",
+        "status_oc_ready": "reachable · v{version} · {models} models",
+        "status_oc_down": "not reachable",
+        "status_oc_disabled": "disabled",
+        # --------------------------------------------------- phase 2: features
+        "feature_ai_enabled": "AI assistant",
+        "feature_opencode_enabled": "OpenCode agent",
     },
 }
 

@@ -1,4 +1,4 @@
-"""Text message router (normal chat + admin broadcast input)."""
+"""Text message router (admin broadcast input + custom button wizard)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from html import escape
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from bot.handlers.custom_buttons import handle_button_input
 from bot.keyboards import admin_broadcast_confirm, back_to_main
 from bot.services.i18n import t
 from bot.utils.formatting import truncate
@@ -48,24 +49,22 @@ async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
     config = context.bot_data["config"]
     is_admin = config.is_admin(user.id)
+    user_data = context.user_data
+
+    # Custom button wizard consumes text first (label/text/skip-file steps).
+    if is_admin and await handle_button_input(update, context):
+        return
 
     # Admin broadcast input has priority over normal chat replies.
-    if is_admin and context.user_data is not None:
-        if context.user_data.pop("awaiting_broadcast", False):
+    if is_admin and user_data is not None:
+        if user_data.pop("awaiting_broadcast", False):
             await receive_broadcast(update, context)
             return
 
     lang = get_lang(context, update)
-    features = context.bot_data["features"]
-    if not is_admin and not await features.is_enabled("chat_enabled", True):
-        await message.reply_text(t(lang, "chat_disabled"), reply_markup=back_to_main(lang))
-        return
-
-    text = message.text or ""
-    await message.reply_text(
-        t(lang, "echo_received", chars=len(text), text=escape(truncate(text, 400))),
-        reply_markup=back_to_main(lang),
-    )
+    # Intentionally silent: the bot shows nothing on normal messages.
+    # Users must press /start to see the (admin-populated) menu.
+    return
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

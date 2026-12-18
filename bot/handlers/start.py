@@ -19,9 +19,10 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     config = context.bot_data["config"]
     lang = get_lang(context, update)
     name = escape(user.first_name or user.username or "there")
+    custom_buttons = await context.bot_data["custom_buttons"].all()
     await update.effective_message.reply_text(
         t(lang, "welcome", name=name),
-        reply_markup=main_menu(lang, config.is_admin(user.id)),
+        reply_markup=main_menu(lang, config.is_admin(user.id), custom_buttons),
     )
 
 

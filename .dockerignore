@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+logs/
+backups/
+.env
+.git/
+graphify-out/
+.pytest_cache/
+*.db

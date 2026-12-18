@@ -20,17 +20,17 @@ def _feature_name(lang: str, key: str) -> str:
     return t(lang, f"feature_{key}")
 
 
-def main_menu(lang: str, is_admin: bool = False) -> InlineKeyboardMarkup:
+def main_menu(lang: str, is_admin: bool = False, custom_buttons=None) -> InlineKeyboardMarkup:
+    """Main menu — intentionally empty by default.
+
+    Only admin-created custom buttons are shown. The admin adds everything.
+    """
+    custom_buttons = custom_buttons or []
     rows = [
-        [_button(t(lang, "btn_chat"), cb.MENU_CHAT), _button(t(lang, "btn_help"), cb.MENU_HELP)],
-        [
-            _button(t(lang, "btn_settings"), cb.MENU_SETTINGS),
-            _button(t(lang, "btn_about"), cb.MENU_ABOUT),
-        ],
-        [_button(t(lang, "btn_file"), cb.MENU_FILE), _button(t(lang, "btn_myid"), cb.MENU_MYID)],
+        [_button(str(button["label"]), cb.btn_view(int(button["id"])))]
+        for button in custom_buttons
     ]
-    if is_admin:
-        rows.append([_button(t(lang, "btn_admin"), cb.ADMIN_HOME)])
+    # No default buttons at all. If there are no custom buttons the menu is empty.
     return InlineKeyboardMarkup(rows)
 
 
@@ -181,3 +181,29 @@ def broadcast_cancel_keyboard(lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [[_button(t(lang, "btn_cancel"), cb.ADMIN_BROADCAST_CANCEL)]]
     )
+
+
+# ---------------------------------------------------------------------------
+# Developer dashboard (uses existing admin callbacks)
+# ---------------------------------------------------------------------------
+def developer_menu(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [_button(t(lang, "btn_stats"), cb.ADMIN_STATS), _button(t(lang, "btn_users"), cb.ADMIN_USERS)],
+            [
+                _button(t(lang, "btn_broadcast"), cb.ADMIN_BROADCAST),
+                _button(t(lang, "btn_features"), cb.ADMIN_FEATURES),
+            ],
+            [_button(t(lang, "btn_errors"), cb.ADMIN_ERRORS), _button(t(lang, "btn_logs"), cb.ADMIN_LOGS)],
+            [
+                _button(t(lang, "btn_backup"), cb.ADMIN_BACKUP),
+                _button(t(lang, "btn_broadcasts"), cb.ADMIN_BROADCASTS),
+            ],
+            [_button(t(lang, "btn_custom_buttons"), "btn:manage")],
+            [_button(t(lang, "btn_menu"), cb.MENU_MAIN)],
+        ]
+    )
+
+
+def back_to_developer(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([[ _button(t(lang, "btn_back_dev"), cb.DASH_HOME) ]])

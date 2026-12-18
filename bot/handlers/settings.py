@@ -20,7 +20,7 @@ async def _notifications_enabled(context: ContextTypes.DEFAULT_TYPE, tg_id: int)
 
 def _settings_text(lang: str, notifications: bool) -> str:
     state = t(lang, "feature_state_on" if notifications else "feature_state_off")
-    return t(lang, "settings_title", lang=language_name(lang), notif=state)
+    return t(lang, "settings_title", language=language_name(lang), notif=state)
 
 
 async def settings_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
