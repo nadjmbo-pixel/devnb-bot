@@ -65,6 +65,22 @@ async def test_delete_all(db) -> None:
     assert await repo.delete_all() == 0
 
 
+async def test_smart_analyzer(db) -> None:
+    from bot.library.ai import analyze, local_analyze, match_catalog
+
+    # Known book from the catalog -> real author + real description.
+    info = local_analyze("موسم الهجرة إلى الشمال - الطيب صالح.pdf")
+    assert info["author"] == "الطيب صالح"
+    assert "مصطفى سعيد" in info["description"]
+    assert info["source"] == "knowledge_base"
+    assert match_catalog("ثلاثية غرناطة رضوى عاشور") is not None
+
+    # Unknown book -> sensible fallback without AI key.
+    unknown = await analyze("كتاب عشوائي مهم.pdf")
+    assert unknown["title"]
+    assert unknown["author"]
+
+
 async def test_processed_callback_no_import_error(db) -> None:
     """Regression: the upload-process callback must build its keyboard."""
     from types import SimpleNamespace

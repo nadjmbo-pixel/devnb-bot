@@ -95,12 +95,16 @@ async def process_inbox(
     for item in pending:
         filename = item.get("file_name") or ""
         caption = item.get("caption") or ""
-        text = f"{filename} {caption}"
-        title = clean_filename(filename)
-        author = guess_author(text) or "مؤلف غير محدد"
-        category = guess_category(text)
-        year = guess_year(text)
-        description = make_description(title, author, category)
+        from bot.library.ai import analyze
+
+        info = await analyze(filename, caption)
+        title = info["title"]
+        author = info["author"]
+        category = info["category"]
+        year = info.get("year")
+        description = info["description"]
+        if not year:
+            year = guess_year(f"{filename} {caption}")
         file_id = item["file_id"]
         # Create a book with the file attached.
         book = {
@@ -109,8 +113,10 @@ async def process_inbox(
             "category": category,
             "year": year,
             "pages": None,
-            "rating": 0,
+            "rating": info.get("rating", 0),
             "description": description,
+            "read_url": info.get("read_url"),
+            "cover_url": info.get("cover_url"),
             "famous": 0,
             "sort_order": 9000 + int(item["id"]),
         }
