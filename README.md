@@ -413,3 +413,26 @@ git status
 ## 14. الترخيص
 
 هذا المشروع مخصص للاستخدام الشخصي والتطوير الحر. أضف رخصة من اختيارك قبل النشر العام إن رغبت.
+
+---
+
+## 15. Automatic GitHub Release Publisher
+
+The separate **NB Auto Publisher** workflow checks all public, non-fork, non-archived repositories owned by `nadjmbo-pixel` every 30 minutes and posts new GitHub Releases to [@nbmodss](https://t.me/nbmodss).
+
+- Adds a direct **Download APK** button when the release includes an `.apk` asset.
+- Otherwise links to the GitHub release page.
+- Includes concise release notes and links to the source repository.
+- Tracks release IDs and tags to avoid duplicate announcements.
+- The first run initializes existing releases without flooding the channel with old posts.
+
+### One-time setup
+
+1. Create a Telegram bot with [@BotFather](https://t.me/BotFather).
+2. Add it to `@nbmodss` as an administrator with **Post Messages** permission.
+3. In this repository, open **Settings → Secrets and variables → Actions** and create a repository secret named `TELEGRAM_BOT_TOKEN`.
+4. Paste the bot token into that secret only. Never commit or share it.
+5. Open **Actions → Telegram Release Publisher → Run workflow**. The first run initializes the release history.
+6. New releases are then announced automatically, usually within 30 minutes.
+
+GitHub provides `GITHUB_TOKEN` automatically; no manual secret is needed for it. Setup and troubleshooting details: [docs/TELEGRAM_AUTO_PUBLISHER.md](docs/TELEGRAM_AUTO_PUBLISHER.md).
