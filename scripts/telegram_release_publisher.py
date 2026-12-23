@@ -15,20 +15,17 @@ from urllib.request import Request, urlopen
 OWNER = os.getenv("GITHUB_OWNER", "nadjmbo-pixel")
 CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "@nbmodss")
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 STATE_PATH = Path(".github/telegram-release-state.json")
 GITHUB_API = "https://api.github.com"
 
 
-def request_json(url: str, *, token: str = "", payload: dict[str, Any] | None = None) -> tuple[Any, dict[str, str]]:
+def request_json(url: str, *, payload: dict[str, Any] | None = None) -> tuple[Any, dict[str, str]]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "NB-Auto-Publisher/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
@@ -50,7 +47,7 @@ def list_public_repositories() -> list[dict[str, Any]]:
     page = 1
     while True:
         query = urlencode({"per_page": 100, "page": page, "type": "public", "sort": "updated"})
-        batch, _ = request_json(f"{GITHUB_API}/users/{OWNER}/repos?{query}", token=GITHUB_TOKEN)
+        batch, _ = request_json(f"{GITHUB_API}/users/{OWNER}/repos?{query}")
         if not isinstance(batch, list) or not batch:
             break
         repositories.extend(
@@ -66,7 +63,6 @@ def list_public_repositories() -> list[dict[str, Any]]:
 def latest_release(full_name: str) -> dict[str, Any] | None:
     releases, _ = request_json(
         f"{GITHUB_API}/repos/{full_name}/releases?per_page=1",
-        token=GITHUB_TOKEN,
     )
     if not isinstance(releases, list) or not releases:
         return None
@@ -175,10 +171,6 @@ def main() -> int:
     if not BOT_TOKEN:
         print("ERROR: TELEGRAM_BOT_TOKEN secret is not configured.", file=sys.stderr)
         return 2
-    if not GITHUB_TOKEN:
-        print("ERROR: GitHub Actions GITHUB_TOKEN is unavailable.", file=sys.stderr)
-        return 2
-
     state = load_state()
     first_run = not state
     repositories = list_public_repositories()
