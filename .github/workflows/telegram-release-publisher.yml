@@ -29,7 +29,6 @@ jobs:
 
       - name: Detect and publish new releases
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: "@nbmodss"
           GITHUB_OWNER: "nadjmbo-pixel"
