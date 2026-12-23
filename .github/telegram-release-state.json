@@ -1,0 +1,34 @@
+{
+  "nadjmbo-pixel/nbtube": {
+    "tag_name": "nightly",
+    "release_id": 490497088
+  },
+  "nadjmbo-pixel/NBKERNEL": {
+    "tag_name": null,
+    "release_id": null
+  },
+  "nadjmbo-pixel/opencode-mobile-plus": {
+    "tag_name": "plus-v1-debug",
+    "release_id": 490913020
+  },
+  "nadjmbo-pixel/devnb-bot": {
+    "tag_name": null,
+    "release_id": null
+  },
+  "nadjmbo-pixel/nfrhati": {
+    "tag_name": null,
+    "release_id": null
+  },
+  "nadjmbo-pixel/sehatak": {
+    "tag_name": null,
+    "release_id": null
+  },
+  "nadjmbo-pixel/job.cho": {
+    "tag_name": null,
+    "release_id": null
+  },
+  "nadjmbo-pixel/Choaib": {
+    "tag_name": null,
+    "release_id": null
+  }
+}
